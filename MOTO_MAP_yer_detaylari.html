@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1712"><title>MOTO MAP</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<style>
+:root{--bg:#09130f;--panel:#12221a;--panel2:#192c22;--line:#294536;--fg:#eff8f1;--muted:#a0b5a7;--accent:#55d889;--danger:#e58a78} [data-theme=light]{--bg:#eff5f0;--panel:#fff;--panel2:#f4f8f4;--line:#d8e5da;--fg:#17251b;--muted:#66786b;--accent:#168b4b;--danger:#b74c3b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px system-ui,-apple-system,Segoe UI,sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}header{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line);padding:13px max(18px,calc((100vw - 1160px)/2));display:flex;align-items:center;justify-content:space-between}.brand{font-size:21px;font-weight:900;letter-spacing:.8px}.brand span{color:var(--accent)}.top-actions{display:flex;gap:8px;align-items:center}.btn,.field{background:var(--panel2);border:1px solid var(--line);color:var(--fg);border-radius:12px;padding:10px 13px}.btn.primary{background:var(--accent);border-color:var(--accent);color:#062012;font-weight:800}.wrap{max-width:1160px;margin:24px auto;padding:0 18px;display:grid;grid-template-columns:230px 1fr;gap:18px}aside,.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px}.nav{display:grid;gap:8px}.nav button{width:100%;text-align:left;background:transparent;color:var(--muted);border:1px solid transparent;border-radius:12px;padding:12px}.nav button.active{background:var(--panel2);border-color:var(--line);color:var(--accent);font-weight:800}.eyebrow{font-size:11px;letter-spacing:1.5px;color:var(--accent);font-weight:900}h1{font-size:29px;margin:7px 0 10px}h2{font-size:21px;margin:5px 0 14px}h3{font-size:16px;margin:0 0 7px}.muted{color:var(--muted);line-height:1.5}.stack{display:grid;gap:13px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.tile{background:var(--panel2);border:1px solid var(--line);border-radius:15px;padding:15px}.tile p{margin:6px 0 0;color:var(--muted);font-size:13px;line-height:1.5}.mapbox{height:310px;border:1px solid #355344;border-radius:17px;overflow:hidden;position:relative;background:#172b23}.mapbox svg{width:100%;height:100%;display:block}.maptag{position:absolute;top:12px;left:12px;background:#07140fe8;color:#e9f8ed;border-radius:10px;padding:8px 10px;font-size:12px}form{display:grid;gap:9px}.field{width:100%;outline:none}.field:focus{border-color:var(--accent)}textarea.field{min-height:90px;resize:vertical}.post{padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel2)}.post small{color:var(--muted)}.post-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.comment-list{display:grid;gap:7px;margin-top:10px}.comment{border-left:2px solid var(--line);padding:7px 10px;color:var(--muted);font-size:13px}.comment-form{display:flex;gap:8px;margin-top:10px}.comment-form .field{min-width:0;flex:1}.post-author{font-weight:750;color:var(--accent);margin-right:8px}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.space{justify-content:space-between}.hidden{display:none!important}.notice{border-left:3px solid var(--accent);padding:10px 12px;background:var(--panel2);border-radius:8px;color:var(--muted);font-size:13px}footer{max-width:1160px;margin:0 auto 30px;padding:0 18px;color:var(--muted);font-size:12px}.authbox{max-width:520px}.map-layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(260px,1fr);gap:14px}.real-map{height:520px;border:1px solid var(--line);border-radius:17px;overflow:hidden;background:#dce7df;z-index:1}.map-tools{display:flex;gap:8px;flex-wrap:wrap}.map-filter.active{background:var(--accent);color:#062012;border-color:var(--accent);font-weight:800}.place-card{padding:12px;border:1px solid var(--line);border-radius:13px;background:var(--panel2);margin-top:9px}.favorite-btn.saved{color:var(--accent);border-color:var(--accent)}.place-card p{margin:5px 0;color:var(--muted);font-size:13px}.leaflet-container{font:14px system-ui,-apple-system,Segoe UI,sans-serif}.map-help{font-size:12px;color:var(--muted)}
+.map-search-row{align-items:flex-start}.map-search-wrap{position:relative;flex:1;min-width:220px}
+.map-search-results{position:absolute;top:calc(100% + 5px);left:0;right:0;z-index:20;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 28px #0005;overflow:hidden;max-height:260px;overflow-y:auto}
+.map-search-results button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:var(--panel);color:var(--fg);padding:11px 13px}
+.map-search-results button:hover,.map-search-results button:focus{background:var(--panel2);outline:2px solid var(--accent);outline-offset:-2px}
+@media(max-width:760px){.map-search-row{display:grid;grid-template-columns:1fr 1fr}.map-search-wrap{grid-column:1/-1}.map-search-row>button{width:100%}}@media(max-width:760px){.map-layout{grid-template-columns:1fr}.real-map{height:390px}}.status{font-size:13px;color:var(--muted);min-height:20px}.danger{color:var(--danger)}
+@media(max-width:760px){.wrap{display:flex;flex-direction:column;margin:14px auto}.nav{grid-template-columns:repeat(5,1fr)}.nav button{text-align:center;padding:10px 4px;font-size:12px}.grid{grid-template-columns:1fr}.mapbox{height:250px}header{padding:12px 15px}.brand{font-size:18px}}
+</style>
+</head>
+<body data-theme="dark">
+<header><div class="brand">🏍️ MOTO <span>MAP</span></div><div class="top-actions"><select class="btn" id="theme" aria-label="Tema"><option value="dark">Koyu tema</option><option value="light">Açık tema</option></select><button class="btn" id="logoutBtn" hidden>Çıkış yap</button></div></header>
+<div class="wrap"><aside><div class="eyebrow">MOTO MAP</div><h2>Keşfetmeye başla.</h2><p class="muted">Motosiklet dünyasına dair topluluk, bilgi ve bakım notları.</p><nav class="nav"><button class="active" data-page="home">⌂　Ana sayfa</button><button data-page="map">⌖　Harita</button><button data-page="community">☷　Topluluk</button><button data-page="library">✦　Bilgi alanı</button><button data-page="favorites">★　Favoriler</button><button data-page="profile">◉　Profilim</button></nav><div class="notice">Bu sürüm topluluk ve bilgilendirme içindir; gerçek zamanlı navigasyon veya sürüş yönlendirmesi sunmaz.</div></aside>
+<main class="stack">
+<section id="home" class="page stack"><div><div class="eyebrow">ANA SAYFA</div><h1>Merhaba, motosiklet dünyası.</h1><p class="muted">MOTO MAP topluluğuna hoş geldin.</p></div><div class="mapbox"><div class="maptag">Harita görünümü · örnek şehir çizimi</div><svg viewBox="0 0 900 420" preserveAspectRatio="xMidYMid slice"><rect width="900" height="420" fill="#172b23"/><path d="M-20 300Q150 180 280 245T550 200T930 120L930 190Q720 270 560 260T260 310T-20 370Z" fill="#203e4a"/><g fill="none" stroke="#486457" stroke-width="5" opacity=".85"><path d="M-20 60L920 380M-30 170L900 30M80 -20L420 440M310 -20L720 440M650 -20L880 440M-20 390L900 240"/></g><g fill="#55d889" stroke="#eaffef" stroke-width="3"><circle cx="280" cy="230" r="9"/><circle cx="690" cy="150" r="9"/></g><g fill="#eaf8ee" font-size="16"><text x="310" y="220">Merkez</text><text x="700" y="140">Sahil</text><text x="80" y="90">İSTANBUL</text></g></svg></div><div class="grid"><div class="tile">🗣️<h3>Topluluk</h3><p>Gönderileri görüntüle ve paylaş.</p><button class="btn" data-go="community">Aç</button></div><div class="tile">📚<h3>Bilgi alanı</h3><p>Motosiklet bakımı ve ekipman hakkında genel bilgiler.</p><button class="btn" data-go="library">Aç</button></div><div class="tile">👤<h3>Profilim</h3><p>Hesap bilgilerini görüntüle.</p><button class="btn" data-go="profile">Aç</button></div></div></section>
+
+<section id="map" class="page stack hidden">
+  <div>
+    <div class="eyebrow">MOTO MAP KEŞİF</div>
+    <h1>Yakınındaki noktaları keşfet.</h1>
+    <p class="muted">Motosiklet servisleri, park alanları, kafeler ve mağazalar. Bu harita yer keşfi içindir; sürüş yönlendirmesi sunmaz.</p>
+  </div>
+  <div class="map-tools" id="mapFilters">
+    <button class="btn map-filter active" data-category="all">Tümü</button>
+    <button class="btn map-filter" data-category="service">🔧 Servis</button>
+    <button class="btn map-filter" data-category="parking">🅿️ Park</button>
+    <button class="btn map-filter" data-category="cafe">☕ Kafe</button>
+    <button class="btn map-filter" data-category="shop">🏪 Mağaza</button>
+  </div>
+  <div class="map-tools map-search-row">
+    <div class="map-search-wrap">
+      <input class="field" id="mapSearch" type="search" maxlength="180" autocomplete="off" placeholder="Şehir, ilçe veya adres ara...">
+      <div id="mapSearchResults" class="map-search-results hidden" role="listbox" aria-label="Konum arama sonuçları"></div>
+    </div>
+    <button class="btn primary" type="button" id="searchMapBtn">Ara</button>
+    <button class="btn" type="button" id="locateMeBtn">◎ Konumumu bul</button>
+  </div>
+  <p class="map-help" id="mapSearchStatus">Bir konum aratabilir veya konumunu yalnızca bu cihazda haritada gösterebilirsin.</p>
+  <div class="map-layout">
+    <div>
+      <div id="realMap" class="real-map" role="application" aria-label="MOTO MAP yer keşif haritası"></div>
+      <p class="map-help">Haritadaki bir noktaya dokunarak yeni yer önerisi için konum seçebilirsin. Harita verisi © OpenStreetMap katkıcıları.</p>
+    </div>
+    <div class="stack">
+      <div class="panel">
+        <h2>Yer öner</h2>
+        <p class="muted">Önerin yönetici tarafından incelenir. Onaylanmadan herkese açık haritada görünmez.</p>
+        <form id="placeForm">
+          <label for="placeName">Yer adı</label>
+          <input class="field" id="placeName" maxlength="100" required placeholder="Örn. Motosiklet servisi">
+          <label for="placeCategory">Kategori</label>
+          <select class="field" id="placeCategory" required>
+            <option value="service">Servis</option><option value="parking">Park alanı</option><option value="cafe">Kafe</option><option value="shop">Mağaza</option>
+          </select>
+          <label for="placeAddress">Adres</label>
+          <input class="field" id="placeAddress" maxlength="250" required placeholder="İlçe, mahalle veya açık adres">
+          <label for="placeDescription">Açıklama</label>
+          <textarea class="field" id="placeDescription" maxlength="700" placeholder="Bu yer hakkında kısa bilgi"></textarea>
+          <div class="notice" id="selectedCoords">Konum seçilmedi. Haritada bir noktaya dokun.</div>
+          <button class="btn primary" type="submit" id="submitPlace">Yer önerisini gönder</button>
+          <p class="status" id="placeStatus" aria-live="polite"></p>
+        </form>
+      </div>
+      <div class="panel">
+        <h2>Haritadaki yerler</h2>
+        <p class="muted" id="placeCount">Onaylanmış yerler yükleniyor...</p>
+        <div id="placeList"></div>
+      </div>
+    </div>
+  </div>
+</section>
+\n<section id="auth" class="page stack authbox hidden"><div><div class="eyebrow">HESAP</div><h1>MOTO MAP'e katıl</h1><p class="muted">Ortak topluluğu kullanmak için e-posta adresinle kayıt ol veya giriş yap.</p></div><div class="panel"><form id="authForm"><label for="email">E-posta</label><input class="field" id="email" type="email" autocomplete="email" required><label for="password">Şifre</label><input class="field" id="password" type="password" minlength="6" autocomplete="current-password" required><label for="username">Kullanıcı adı (yalnızca kayıt sırasında)</label><input class="field" id="username" maxlength="35" placeholder="moto_kullanici"><div class="row"><button class="btn primary" type="submit" id="loginBtn">Giriş yap</button><button class="btn" type="button" id="signupBtn">Hesap oluştur</button></div><p class="status" id="authStatus" aria-live="polite"></p></form></div></section>
+<section id="community" class="page stack hidden"><div><div class="eyebrow">TOPLULUK</div><h1>Paylaşım alanı</h1><p class="muted">Gönderiler, beğeniler ve yorumlar ortak veritabanında saklanır.</p></div><div id="signedOutNotice" class="notice hidden">Gönderileri görmek ve paylaşmak için önce giriş yapmalısın. <button class="btn" id="goAuth">Giriş / Kayıt</button></div><div id="postPanel" class="panel hidden"><form id="postForm"><textarea class="field" id="postBody" placeholder="Ne paylaşmak istersin?" maxlength="2000" required></textarea><div class="row space"><small class="muted">En fazla 2000 karakter.</small><button class="btn primary" type="submit">Paylaş</button></div><p class="status" id="postStatus"></p></form></div><div id="posts" class="stack"></div></section>
+<section id="library" class="page stack hidden"><div><div class="eyebrow">BİLGİ ALANI</div><h1>Motosiklet notları</h1><p class="muted">Genel bilgilendirme içerikleri.</p></div><div class="tile"><h3>🪖 Koruyucu ekipman</h3><p>Uygun standartlara sahip kask ve koruyucu ekipmanlar güvenlik açısından önemlidir. Üretici talimatlarını ve yerel mevzuatı kontrol et.</p></div><div class="tile"><h3>🧰 Bakım kayıtları</h3><p>Bakım işlemlerini ve servis tarihlerini kayıt altında tut. Teknik işlemler için yetkin servis desteği al.</p></div><div class="tile"><h3>🌦️ Hava ve yol farkındalığı</h3><p>Bu prototip canlı hava, trafik veya yol verisi sağlamaz.</p></div></section>
+<section id="placeDetail" class="page stack hidden">
+  <div class="row space">
+    <div><div class="eyebrow">YER DETAYI</div><h1 id="detailName">Yer bilgisi</h1><p class="muted" id="detailCategory"></p></div>
+    <button class="btn" id="detailBackBtn" type="button">← Haritaya dön</button>
+  </div>
+  <div class="panel stack">
+    <div class="tile"><div class="eyebrow">ADRES</div><p id="detailAddress" class="muted"></p></div>
+    <div class="tile"><div class="eyebrow">AÇIKLAMA</div><p id="detailDescription" class="muted"></p></div>
+    <div class="row">
+      <button class="btn primary" id="detailFavoriteBtn" type="button">☆ Favorilere ekle</button>
+      <button class="btn" id="detailMapBtn" type="button">Haritada göster</button>
+    </div>
+    <p class="map-help">Bu sayfa yer bilgisi sunar; canlı navigasyon veya sürüş yönlendirmesi sağlamaz.</p>
+  </div>
+</section>
+<section id="favorites" class="page stack hidden"><div><div class="eyebrow">KAYDETTİKLERİM</div><h1>Favori yerlerim</h1><p class="muted">Kaydettiğin servisleri, park alanlarını, kafeleri ve mağazaları burada bulabilirsin.</p></div><div class="panel"><p id="favoritesStatus" class="status">Favorilerin yükleniyor...</p><div id="favoritesList" class="stack"></div></div></section>
+<section id="profile" class="page stack hidden"><div><div class="eyebrow">PROFİL</div><h1>Profilim</h1><p class="muted">Hesap bilgilerin.</p></div><div class="panel"><p id="profileInfo" class="muted">Giriş yapılmadı.</p><button class="btn primary" id="profileAuth">Giriş / Kayıt</button></div></section>
+</main></div><footer>MOTO MAP · Topluluk prototipi · Navigasyon hizmeti sunmaz.</footer>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// Public browser configuration. Never put a service_role/secret key here.
+const SUPABASE_URL='https://nlgmapjlxdivdvunfivh.supabase.co';
+const SUPABASE_KEY='sb_publishable_JNwwJkMo823ImgvODhKElg_0Hp-Ku7_';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+let client=null, currentUser=null, currentProfile=null;
+function go(page){$$('.page').forEach(x=>x.classList.toggle('hidden',x.id!==page));$$('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===page));if(page==='community')loadPosts();if(page==='profile')renderProfile();if(page==='map')initMap();if(page==='favorites')loadFavorites();}
+$$('.nav button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));$$('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
+const theme=$('#theme');theme.value=localStorage.getItem('moto-theme')||'dark';document.body.dataset.theme=theme.value;theme.addEventListener('change',()=>{document.body.dataset.theme=theme.value;localStorage.setItem('moto-theme',theme.value)});
+function status(el,msg){$(el).textContent=msg}
+function showAuth(){go('auth')}
+function updateAuthUI(){const logged=!!currentUser;$('#logoutBtn').hidden=!logged;$('#postPanel').classList.toggle('hidden',!logged);$('#signedOutNotice').classList.toggle('hidden',logged);$('#profileAuth').classList.toggle('hidden',logged);}
+async function getProfile(){if(!currentUser)return null;const {data,error}=await client.from('profiles').select('id,username').eq('id',currentUser.id).maybeSingle();if(error)throw error;currentProfile=data;return data}
+async function loadPosts(){const host=$('#posts');host.replaceChildren();if(!currentUser){const p=document.createElement('p');p.className='muted';p.textContent='Topluluğu görüntülemek için giriş yap.';host.append(p);return;}try{const {data:posts,error}=await client.from('posts').select('id,user_id,content,created_at').order('created_at',{ascending:false});if(error)throw error;if(!posts?.length){const p=document.createElement('p');p.className='muted';p.textContent='Henüz gönderi yok. İlk paylaşımı sen yapabilirsin.';host.append(p);return;}for(const post of posts){const [{data:likes,error:le},{data:comments,error:ce},{data:author,error:ae}]=await Promise.all([client.from('likes').select('id,user_id').eq('post_id',post.id),client.from('comments').select('id,user_id,content,created_at').eq('post_id',post.id).order('created_at'),client.from('profiles').select('username').eq('id',post.user_id).maybeSingle()]);if(le||ce||ae)throw le||ce||ae;const card=document.createElement('article');card.className='post';const name=document.createElement('span');name.className='post-author';name.textContent=author?.username||'MOTO MAP üyesi';const body=document.createElement('p');body.textContent=post.content;const small=document.createElement('small');small.textContent=new Date(post.created_at).toLocaleString('tr-TR');const actions=document.createElement('div');actions.className='post-actions';const like=document.createElement('button');like.className='btn';const mine=likes.some(x=>x.user_id===currentUser.id);like.textContent=`♥ ${mine?'Beğenildi':'Beğen'} (${likes.length})`;like.addEventListener('click',async()=>{like.disabled=true;try{if(mine){const {error}=await client.from('likes').delete().eq('post_id',post.id).eq('user_id',currentUser.id);if(error)throw error;}else{const {error}=await client.from('likes').insert({post_id:post.id,user_id:currentUser.id});if(error)throw error;}await loadPosts()}catch(e){alert('Beğeni kaydedilemedi: '+e.message)}finally{like.disabled=false}});actions.append(like);if(post.user_id===currentUser.id){const del=document.createElement('button');del.className='btn';del.textContent='Sil';del.addEventListener('click',async()=>{if(!confirm('Gönderi silinsin mi?'))return;const {error}=await client.from('posts').delete().eq('id',post.id);if(error)alert('Silinemedi: '+error.message);else loadPosts()});actions.append(del)}const list=document.createElement('div');list.className='comment-list';for(const c of comments){const item=document.createElement('div');item.className='comment';const who=document.createElement('strong');who.textContent=(c.user_id===currentUser.id?(currentProfile?.username||'Sen'):'Üye')+': ';const txt=document.createElement('span');txt.textContent=c.content;item.append(who,txt);list.append(item)}const form=document.createElement('form');form.className='comment-form';const input=document.createElement('input');input.className='field';input.placeholder='Yorum yaz...';input.maxLength=1000;input.required=true;const send=document.createElement('button');send.className='btn primary';send.textContent='Yorum yap';send.type='submit';form.append(input,send);form.addEventListener('submit',async e=>{e.preventDefault();send.disabled=true;const {error}=await client.from('comments').insert({post_id:post.id,user_id:currentUser.id,content:input.value.trim()});send.disabled=false;if(error)alert('Yorum kaydedilemedi: '+error.message);else loadPosts()});card.append(name,body,small,actions,list,form);host.append(card)}}catch(e){const p=document.createElement('p');p.className='notice';p.textContent='Gönderiler yüklenemedi: '+e.message+' — Supabase tablo izinlerini ve RLS politikalarını kontrol et.';host.append(p)}}
+
+
+
+let selectedPlaceForDetail=null;
+function openPlaceDetail(place){
+  selectedPlaceForDetail=place;
+  $('#detailName').textContent=place.name||'İsimsiz yer';
+  $('#detailCategory').textContent=categoryNames[place.category]||'Diğer';
+  $('#detailAddress').textContent=place.address||'Adres bilgisi yok.';
+  $('#detailDescription').textContent=place.description||'Bu yer için henüz açıklama eklenmemiş.';
+  const saved=favoriteIds.has(place.id);
+  $('#detailFavoriteBtn').textContent=saved?'★ Favorilerimde':'☆ Favorilere ekle';
+  $('#detailFavoriteBtn').classList.toggle('saved',saved);
+  go('placeDetail');
+}
+$('#detailBackBtn').addEventListener('click',()=>go('map'));
+$('#detailMapBtn').addEventListener('click',()=>{
+  if(!selectedPlaceForDetail)return;
+  const place=selectedPlaceForDetail;go('map');
+  setTimeout(()=>{if(motoMap){motoMap.setView([place.latitude,place.longitude],15);}},250);
+});
+$('#detailFavoriteBtn').addEventListener('click',async()=>{
+  if(!selectedPlaceForDetail)return;
+  await toggleFavorite(selectedPlaceForDetail,$('#detailFavoriteBtn'));
+});
+
+let favoriteIds=new Set();
+async function loadFavoriteIds(){
+  favoriteIds=new Set();
+  if(!client||!currentUser)return;
+  const {data,error}=await client.from('favorites').select('place_id').eq('user_id',currentUser.id);
+  if(error)throw error;
+  (data||[]).forEach(row=>favoriteIds.add(row.place_id));
+}
+async function toggleFavorite(place,button){
+  if(!currentUser){alert('Favori eklemek için önce giriş yapmalısın.');go('auth');return;}
+  button.disabled=true;
+  try{
+    if(favoriteIds.has(place.id)){
+      const {error}=await client.from('favorites').delete().eq('user_id',currentUser.id).eq('place_id',place.id);
+      if(error)throw error;
+      favoriteIds.delete(place.id);
+    }else{
+      const {error}=await client.from('favorites').insert({user_id:currentUser.id,place_id:place.id});
+      if(error)throw error;
+      favoriteIds.add(place.id);
+    }
+    button.textContent=favoriteIds.has(place.id)?'★ Favorilerimde':'☆ Favorilere ekle';
+    button.classList.toggle('saved',favoriteIds.has(place.id));
+    if($('#favorites').classList.contains('hidden')===false)loadFavorites();
+  }catch(error){alert('Favori işlemi yapılamadı: '+error.message);}
+  finally{button.disabled=false;}
+}
+function makeFavoriteButton(place){
+  const button=document.createElement('button');button.type='button';button.className='btn favorite-btn';
+  const saved=favoriteIds.has(place.id);button.textContent=saved?'★ Favorilerimde':'☆ Favorilere ekle';
+  button.classList.toggle('saved',saved);button.addEventListener('click',()=>toggleFavorite(place,button));return button;
+}
+async function loadFavorites(){
+  const host=$('#favoritesList');host.replaceChildren();
+  if(!currentUser){status('#favoritesStatus','Favorilerini görmek için giriş yapmalısın.');return;}
+  status('#favoritesStatus','Favorilerin yükleniyor...');
+  try{
+    const {data,error}=await client.from('favorites').select('place_id,places(id,name,category,address,description,latitude,longitude)').eq('user_id',currentUser.id);
+    if(error)throw error;
+    const places=(data||[]).map(row=>row.places).filter(Boolean);
+    if(!places.length){status('#favoritesStatus','Henüz favori yerin yok. Haritadan beğendiğin yerleri kaydedebilirsin.');return;}
+    status('#favoritesStatus',`${places.length} favori yerin var.`);
+    places.forEach(place=>{
+      const card=document.createElement('div');card.className='place-card';
+      const title=document.createElement('strong');title.textContent=place.name;
+      const meta=document.createElement('p');meta.textContent=`${categoryNames[place.category]||place.category} · ${place.address}`;
+      const row=document.createElement('div');row.className='row';
+      const show=document.createElement('button');show.className='btn';show.type='button';show.textContent='Haritada göster';
+      show.addEventListener('click',()=>{go('map');setTimeout(()=>{if(motoMap){motoMap.setView([place.latitude,place.longitude],15);}},250);});
+      const details=document.createElement('button');details.className='btn';details.type='button';details.textContent='Detaylar';details.addEventListener('click',()=>openPlaceDetail(place));row.append(show,details,makeFavoriteButton(place));card.append(title,meta,row);host.append(card);
+    });
+  }catch(error){status('#favoritesStatus','Favoriler yüklenemedi: '+error.message+' — Supabase favorites tablosunu ve RLS politikalarını kontrol et.');}
+}
+
+let motoMap=null, placeLayer=null, pickedPoint=null, activeCategory='all', mapReady=false, approvedPlaces=[];
+const categoryNames={service:'Servis',parking:'Park alanı',cafe:'Kafe',shop:'Mağaza'};
+function initMap(){
+  if(!window.L){$('#placeCount').textContent='Harita kütüphanesi yüklenemedi. İnternet bağlantını kontrol et.';return;}
+  if(!motoMap){
+    motoMap=L.map('realMap').setView([41.0082,28.9784],11);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap katkıcıları'}).addTo(motoMap);
+    placeLayer=L.layerGroup().addTo(motoMap);
+    motoMap.on('click',e=>{pickedPoint=e.latlng;$('#selectedCoords').textContent=`Seçilen konum: ${e.latlng.lat.toFixed(5)}, ${e.latlng.lng.toFixed(5)}`;if(window.pickMarker)motoMap.removeLayer(window.pickMarker);window.pickMarker=L.marker(e.latlng).addTo(motoMap).bindPopup('Öneri konumu').openPopup();});
+    mapReady=true;
+  }
+  setTimeout(()=>motoMap.invalidateSize(),100);
+  loadApprovedPlaces();
+}
+async function loadApprovedPlaces(){
+  if(!client)return;
+  try{await loadFavoriteIds();}catch(error){console.warn('Favoriler okunamadı:',error.message);}
+  $('#placeCount').textContent='Yerler yükleniyor...';
+  try{
+    const {data,error}=await client.from('places').select('id,name,category,address,description,latitude,longitude').eq('status','approved').order('name');
+    if(error)throw error;
+    approvedPlaces=data||[];renderPlaces();
+  }catch(e){$('#placeCount').textContent='Yerler yüklenemedi: '+e.message;}
+}
+function renderPlaces(){
+  if(!placeLayer)return;placeLayer.clearLayers();
+  const visible=approvedPlaces.filter(p=>activeCategory==='all'||p.category===activeCategory);
+  visible.forEach(p=>{
+    const marker=L.marker([p.latitude,p.longitude]).addTo(placeLayer);
+    const title=document.createElement('strong');title.textContent=p.name;
+    const address=document.createElement('div');address.textContent=p.address;
+    const category=document.createElement('small');category.textContent=categoryNames[p.category]||'Diğer';
+    const popup=document.createElement('div');popup.append(title,document.createElement('br'),category,document.createElement('br'),address);
+    const detailButton=document.createElement('button');detailButton.type='button';detailButton.className='btn';detailButton.textContent='Detayları gör';detailButton.addEventListener('click',()=>openPlaceDetail(p));popup.append(document.createElement('br'),detailButton);marker.bindPopup(popup);
+  });
+  $('#placeCount').textContent=`${visible.length} onaylanmış yer gösteriliyor.`;
+  const list=$('#placeList');list.replaceChildren();
+  if(!visible.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='Bu kategoride henüz onaylanmış yer yok.';list.append(empty);}
+  visible.slice(0,12).forEach(p=>{const card=document.createElement('div');card.className='place-card';const h=document.createElement('strong');h.textContent=p.name;const meta=document.createElement('p');meta.textContent=(categoryNames[p.category]||'Yer')+' · '+p.address;const button=document.createElement('button');button.className='btn';button.textContent='Haritada göster';button.addEventListener('click',()=>{motoMap.setView([p.latitude,p.longitude],15);});const details=document.createElement('button');details.className='btn';details.type='button';details.textContent='Detayları gör';details.addEventListener('click',()=>openPlaceDetail(p));card.append(h,meta,details,button,makeFavoriteButton(p));list.append(card);});
+}
+
+let searchMarker=null, userMarker=null, searchTimer=null, searchResults=[];
+function closeMapSearch(){const box=$('#mapSearchResults');box.classList.add('hidden');box.replaceChildren();}
+function showMapSearchResults(items){
+  const box=$('#mapSearchResults');box.replaceChildren();searchResults=items||[];
+  if(!searchResults.length){const empty=document.createElement('div');empty.className='map-help';empty.style.padding='12px';empty.textContent='Konum bulunamadı. Daha açık bir adres deneyebilirsin.';box.append(empty);}
+  searchResults.forEach((item,index)=>{
+    const button=document.createElement('button');button.type='button';button.setAttribute('role','option');
+    button.textContent=item.display_name;button.addEventListener('click',()=>selectMapSearchResult(index));box.append(button);
+  });
+  box.classList.remove('hidden');
+}
+function selectMapSearchResult(index){
+  const item=searchResults[index];if(!item||!motoMap)return;
+  const lat=Number(item.lat),lon=Number(item.lon);if(!Number.isFinite(lat)||!Number.isFinite(lon))return;
+  motoMap.setView([lat,lon],15);
+  if(searchMarker)motoMap.removeLayer(searchMarker);
+  searchMarker=L.marker([lat,lon]).addTo(motoMap).bindPopup(item.display_name).openPopup();
+  $('#mapSearch').value=item.display_name;$('#mapSearchStatus').textContent='Aranan konum haritada işaretlendi.';closeMapSearch();
+}
+async function searchMapPlaces(){
+  const query=$('#mapSearch').value.trim();if(query.length<2){$('#mapSearchStatus').textContent='Aramak için en az 2 karakter yaz.';return;}
+  $('#mapSearchStatus').textContent='Konumlar aranıyor...';closeMapSearch();
+  try{
+    const url='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&accept-language=tr&q='+encodeURIComponent(query);
+    const response=await fetch(url,{headers:{'Accept':'application/json'}});
+    if(!response.ok)throw new Error('Arama servisine şu anda ulaşılamıyor.');
+    const items=await response.json();showMapSearchResults(items);
+    $('#mapSearchStatus').textContent=items.length?'Bir sonucu seçerek haritada açabilirsin.':'Bu aramayla eşleşen konum bulunamadı.';
+  }catch(error){$('#mapSearchStatus').textContent='Arama yapılamadı. Biraz sonra tekrar dene.';}
+}
+$('#searchMapBtn').addEventListener('click',searchMapPlaces);
+$('#mapSearch').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();searchMapPlaces();}if(e.key==='Escape')closeMapSearch();});
+$('#mapSearch').addEventListener('input',()=>{
+  clearTimeout(searchTimer);const value=$('#mapSearch').value.trim();
+  if(value.length<3){closeMapSearch();return;}
+  searchTimer=setTimeout(searchMapPlaces,900);
+});
+document.addEventListener('click',e=>{if(!e.target.closest('.map-search-wrap'))closeMapSearch();});
+$('#locateMeBtn').addEventListener('click',()=>{
+  if(!navigator.geolocation){$('#mapSearchStatus').textContent='Bu tarayıcı konum özelliğini desteklemiyor.';return;}
+  if(!motoMap){$('#mapSearchStatus').textContent='Önce Harita sekmesini aç.';return;}
+  $('#locateMeBtn').disabled=true;$('#mapSearchStatus').textContent='Konum izni bekleniyor...';
+  navigator.geolocation.getCurrentPosition(position=>{
+    const lat=position.coords.latitude,lon=position.coords.longitude;
+    motoMap.setView([lat,lon],15);
+    if(userMarker)motoMap.removeLayer(userMarker);
+    userMarker=L.circleMarker([lat,lon],{radius:9,color:'#fff',weight:3,fillColor:'#168bff',fillOpacity:1}).addTo(motoMap).bindPopup('Mevcut konumun (yalnızca bu cihazda)').openPopup();
+    $('#mapSearchStatus').textContent='Konumun yalnızca bu oturumda haritada gösteriliyor; kaydedilmiyor veya paylaşılmıyor.';
+    $('#locateMeBtn').disabled=false;
+  },error=>{
+    const messages={1:'Konum izni verilmedi. Tarayıcı ayarlarından izin verebilirsin.',2:'Konum bilgisi alınamadı.',3:'Konum isteği zaman aşımına uğradı.'};
+    $('#mapSearchStatus').textContent=messages[error.code]||'Konum alınamadı.';$('#locateMeBtn').disabled=false;
+  },{enableHighAccuracy:false,timeout:12000,maximumAge:60000});
+});
+
+$$('.map-filter').forEach(b=>b.addEventListener('click',()=>{$$('.map-filter').forEach(x=>x.classList.remove('active'));b.classList.add('active');activeCategory=b.dataset.category;renderPlaces();}));
+$('#placeForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(!currentUser){status('#placeStatus','Yer önermek için önce giriş yapmalısın.');return;}
+  if(!pickedPoint){status('#placeStatus','Önce haritada önerdiğin yerin konumuna dokun.');return;}
+  const payload={submitted_by:currentUser.id,name:$('#placeName').value.trim(),category:$('#placeCategory').value,address:$('#placeAddress').value.trim(),description:$('#placeDescription').value.trim(),latitude:pickedPoint.lat,longitude:pickedPoint.lng,status:'pending'};
+  const button=$('#submitPlace');button.disabled=true;status('#placeStatus','Önerin gönderiliyor...');
+  try{
+    const {error}=await client.from('places').insert(payload);if(error)throw error;
+    $('#placeForm').reset();pickedPoint=null;if(window.pickMarker){motoMap.removeLayer(window.pickMarker);window.pickMarker=null;}
+    $('#selectedCoords').textContent='Konum seçilmedi. Haritada bir noktaya dokun.';
+    status('#placeStatus','Önerin alındı! Yönetici onayından sonra haritada yayınlanacak.');
+  }catch(err){status('#placeStatus','Öneri gönderilemedi: '+err.message);}
+  finally{button.disabled=false;}
+});
+
+$('#authForm').addEventListener('submit',async e=>{e.preventDefault();status('#authStatus','Giriş yapılıyor...');const email=$('#email').value.trim(),password=$('#password').value;try{const {data,error}=await client.auth.signInWithPassword({email,password});if(error)throw error;currentUser=data.user;await getProfile();updateAuthUI();status('#authStatus','Giriş başarılı.');go('community')}catch(err){status('#authStatus','Giriş yapılamadı: '+err.message)}});
+$('#signupBtn').addEventListener('click',async()=>{status('#authStatus','Hesap oluşturuluyor...');const email=$('#email').value.trim(),password=$('#password').value,username=$('#username').value.trim();if(!email||password.length<6||!username){status('#authStatus','E-posta, en az 6 karakterli şifre ve kullanıcı adı gir.');return;}try{const {data,error}=await client.auth.signUp({email,password,options:{data:{username}}});if(error)throw error;if(data.session){currentUser=data.user;await getProfile();updateAuthUI();go('community');status('#authStatus','Hesap oluşturuldu.')}else status('#authStatus','Kayıt alındı. E-postana gelen doğrulama bağlantısını aç, sonra giriş yap.')}catch(err){status('#authStatus','Kayıt yapılamadı: '+err.message)}});
+$('#postForm').addEventListener('submit',async e=>{e.preventDefault();const content=$('#postBody').value.trim();if(!content)return;const {error}=await client.from('posts').insert({user_id:currentUser.id,content});if(error){status('#postStatus','Paylaşılamadı: '+error.message);return;}$('#postBody').value='';status('#postStatus','Paylaşıldı.');loadPosts()});
+$('#logoutBtn').addEventListener('click',async()=>{await client.auth.signOut();currentUser=null;currentProfile=null;updateAuthUI();go('home')});$('#goAuth').addEventListener('click',showAuth);$('#profileAuth').addEventListener('click',showAuth);
+function renderProfile(){$('#profileInfo').textContent=currentUser?`Giriş yapan hesap: ${currentUser.email} · Kullanıcı adı: ${currentProfile?.username||'yükleniyor'}`:'Giriş yapılmadı.'}
+(async()=>{if(!window.supabase){alert('Supabase kütüphanesi yüklenemedi. İnternet bağlantını kontrol et.');return;}client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);try{const {data:{session}}=await client.auth.getSession();currentUser=session?.user||null;if(currentUser)await getProfile();updateAuthUI();}catch(e){console.error(e);status('#authStatus','Bağlantı kontrolü başarısız: '+e.message)}})();
+</script></body></html>
