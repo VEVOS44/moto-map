@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1712">
+<title>MOTO MAP</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root{--bg:#09130f;--panel:#12221a;--panel2:#192c22;--line:#294536;--fg:#eff8f1;--muted:#a0b5a7;--accent:#55d889;--danger:#e58a78}
+[data-theme="light"]{--bg:#eff5f0;--panel:#fff;--panel2:#f4f8f4;--line:#d8e5da;--fg:#17251b;--muted:#66786b;--accent:#168b4b;--danger:#b74c3b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+button,input,textarea,select{font:inherit}button{cursor:pointer}
+header{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line);padding:13px max(18px,calc((100vw - 1160px)/2));display:flex;align-items:center;justify-content:space-between}
+.brand{font-size:21px;font-weight:900;letter-spacing:.8px}.brand span{color:var(--accent)}.top-actions{display:flex;gap:8px;align-items:center}
+.btn,.field{background:var(--panel2);border:1px solid var(--line);color:var(--fg);border-radius:12px;padding:10px 13px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#062012;font-weight:800}
+.wrap{max-width:1160px;margin:24px auto;padding:0 18px;display:grid;grid-template-columns:230px 1fr;gap:18px}
+aside,.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px}
+.nav{display:grid;gap:8px}.nav button{width:100%;text-align:left;background:transparent;color:var(--muted);border:1px solid transparent;border-radius:12px;padding:12px}
+.nav button.active{background:var(--panel2);border-color:var(--line);color:var(--accent);font-weight:800}
+.eyebrow{font-size:11px;letter-spacing:1.5px;color:var(--accent);font-weight:900}h1{font-size:29px;margin:7px 0 10px}h2{font-size:21px;margin:5px 0 14px}h3{font-size:16px;margin:0 0 7px}.muted{color:var(--muted);line-height:1.5}.stack{display:grid;gap:13px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.tile{background:var(--panel2);border:1px solid var(--line);border-radius:15px;padding:15px}.tile p{margin:6px 0 0;color:var(--muted);font-size:13px;line-height:1.5}
+.mapbox{height:310px;border:1px solid #355344;border-radius:17px;overflow:hidden;position:relative;background:#172b23}
+.mapbox svg{width:100%;height:100%;display:block}.maptag{position:absolute;top:12px;left:12px;background:#07140fe8;color:#e9f8ed;border-radius:10px;padding:8px 10px;font-size:12px}
+form{display:grid;gap:9px}.field{width:100%;outline:none}.field:focus{border-color:var(--accent)}textarea.field{min-height:90px;resize:vertical}
+.post{padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel2)}.post small{color:var(--muted)}.post-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.comment-list{display:grid;gap:7px;margin-top:10px}.comment{border-left:2px solid var(--line);padding:7px 10px;color:var(--muted);font-size:13px}.comment-form{display:flex;gap:8px;margin-top:10px}.comment-form .field{min-width:0;flex:1}.post-author{font-weight:750;color:var(--accent);margin-right:8px}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.space{justify-content:space-between}
+.hidden{display:none!important}.notice{border-left:3px solid var(--accent);padding:10px 12px;background:var(--panel2);border-radius:8px;color:var(--muted);font-size:13px}
+footer{max-width:1160px;margin:0 auto 30px;padding:0 18px;color:var(--muted);font-size:12px}
+@media(max-width:760px){.wrap{display:flex;flex-direction:column;margin:14px auto}.nav{grid-template-columns:repeat(4,1fr)}.nav button{text-align:center;padding:10px 4px;font-size:12px}.grid{grid-template-columns:1fr}.mapbox{height:250px}header{padding:12px 15px}.brand{font-size:18px}}
+</style>
+</head>
+<body data-theme="dark">
+<header>
+ <div class="brand">🏍️ MOTO <span>MAP</span></div>
+ <div class="top-actions">
+  <select class="btn" id="theme" aria-label="Tema"><option value="dark">Koyu tema</option><option value="light">Açık tema</option></select>
+  <button class="btn" id="installBtn" hidden>Uygulamayı yükle</button>
+ </div>
+</header>
+<div class="wrap">
+ <aside>
+  <div class="eyebrow">MOTO MAP</div><h2>Keşfetmeye başla.</h2>
+  <p class="muted">Motosiklet dünyasına dair topluluk, bilgi ve bakım notları.</p>
+  <nav class="nav" aria-label="Ana menü">
+   <button class="active" data-page="home">⌂　Ana sayfa</button>
+   <button data-page="community">☷　Topluluk</button>
+   <button data-page="library">✦　Bilgi alanı</button>
+   <button data-page="profile">◉　Profilim</button>
+  </nav>
+  <div class="notice">Bu sürüm bir topluluk/bilgi prototipidir. Gerçek zamanlı navigasyon veya sürüş yönlendirmesi sunmaz.</div>
+ </aside>
+ <main class="stack">
+  <section id="home" class="page stack">
+   <div><div class="eyebrow">ANA SAYFA</div><h1>Merhaba, motosiklet dünyası.</h1><p class="muted">MOTO MAP'in çalışan ilk uygulama prototipine hoş geldin.</p></div>
+   <div class="mapbox">
+    <div class="maptag">Harita görünümü · örnek şehir çizimi</div>
+    <svg viewBox="0 0 900 420" preserveAspectRatio="xMidYMid slice" aria-label="Dekoratif şehir haritası">
+     <rect width="900" height="420" fill="#172b23"/><path d="M-20 300Q150 180 280 245T550 200T930 120L930 190Q720 270 560 260T260 310T-20 370Z" fill="#203e4a"/>
+     <g fill="none" stroke="#486457" stroke-width="5" opacity=".85"><path d="M-20 60L920 380M-30 170L900 30M80 -20L420 440M310 -20L720 440M650 -20L880 440M-20 390L900 240"/><path d="M0 110Q220 200 400 120T900 180M0 350Q250 280 430 350T900 300" stroke-width="2"/></g>
+     <g fill="none" stroke="#8ba897" stroke-width="2" opacity=".7"><path d="M20 220L220 190L350 230L500 170L700 210L880 160M120 0L180 130L150 260L240 420M520 0L480 130L560 270L520 420"/></g>
+     <g fill="#55d889" stroke="#eaffef" stroke-width="3"><circle cx="280" cy="230" r="9"/><circle cx="690" cy="150" r="9"/></g>
+     <g fill="#eaf8ee" font-family="Arial" font-size="16"><text x="310" y="220">Merkez</text><text x="700" y="140">Sahil</text><text x="80" y="90">İSTANBUL</text></g>
+    </svg>
+   </div>
+   <div class="grid">
+    <div class="tile">🗣️<h3>Topluluk</h3><p>Gönderileri görüntüle ve kendi notunu paylaş.</p><button class="btn" data-go="community">Aç</button></div>
+    <div class="tile">📚<h3>Bilgi alanı</h3><p>Motosiklet bakımı ve ekipman hakkında genel bilgiler.</p><button class="btn" data-go="library">Aç</button></div>
+    <div class="tile">👤<h3>Profilim</h3><p>Profil adını düzenle ve tercihlerini sakla.</p><button class="btn" data-go="profile">Aç</button></div>
+   </div>
+  </section>
+  <section id="community" class="page stack hidden">
+   <div><div class="eyebrow">TOPLULUK</div><h1>Paylaşım alanı</h1><p class="muted">Gönderileri beğenebilir ve yorum yazabilirsin. Giriş yaptığında gönderiler toplulukla paylaşılır.</p></div>
+   <div class="panel stack" id="authPanel">
+     <h2>Üyelik / Giriş</h2>
+     <p class="muted" id="authStatus">Gönderileri ortak görmek için giriş yap.</p>
+     <form id="authForm">
+      <input class="field" id="authUsername" placeholder="Kullanıcı adı (kayıt için)" maxlength="30">
+      <input class="field" id="authEmail" type="email" placeholder="E-posta" required>
+      <input class="field" id="authPassword" type="password" placeholder="Şifre (en az 6 karakter)" minlength="6" required>
+      <div class="row"><button class="btn primary" type="submit" id="signupBtn">Hesap oluştur</button><button class="btn" type="button" id="loginBtn">Giriş yap</button><button class="btn hidden" type="button" id="logoutBtn">Çıkış yap</button></div>
+     </form>
+    </div>
+    <div class="panel"><form id="postForm"><input class="field" id="postTitle" placeholder="Gönderi başlığı" maxlength="70" required><textarea class="field" id="postBody" placeholder="Ne paylaşmak istersin?" maxlength="500" required></textarea><div class="row space"><small class="muted">Paylaşmak için giriş yap.</small><button class="btn primary" type="submit">Paylaş</button></div></form></div>
+   <div id="posts" class="stack"></div>
+  </section>
+  <section id="library" class="page stack hidden">
+   <div><div class="eyebrow">BİLGİ ALANI</div><h1>Motosiklet notları</h1><p class="muted">Genel bilgilendirme içerikleri.</p></div>
+   <div class="tile"><h3>🪖 Koruyucu ekipman</h3><p>Uygun standartlara sahip kask ve koruyucu ekipmanlar güvenlik açısından önemlidir. Ürünlerin üretici talimatlarını ve yerel mevzuatı kontrol et.</p></div>
+   <div class="tile"><h3>🧰 Bakım kayıtları</h3><p>Bakım işlemlerini, servis tarihlerini ve üretici önerilerini kayıt altında tut. Teknik işlemler için yetkin servis desteği al.</p></div>
+   <div class="tile"><h3>🌦️ Hava ve yol farkındalığı</h3><p>Hava ve yol koşulları hızla değişebilir. Bu prototip canlı hava, trafik veya yol verisi sağlamaz.</p></div>
+  </section>
+  <section id="profile" class="page stack hidden">
+   <div><div class="eyebrow">PROFİL</div><h1>Profilim</h1><p class="muted">Profil bilgilerin hesabına bağlıdır.</p></div>
+   <div class="panel"><form id="profileForm"><label for="displayName">Görünen ad</label><input class="field" id="displayName" maxlength="35" placeholder="Adını yaz"><label for="about">Hakkımda</label><textarea class="field" id="about" maxlength="240" placeholder="Kısa bir tanıtım yazısı"></textarea><button class="btn primary" type="submit">Profili kaydet</button><p id="savedMsg" class="muted" aria-live="polite"></p></form></div>
+   <button class="btn" id="clearBtn">Bu cihazdaki demo verilerini temizle</button>
+  </section>
+ </main>
+</div>
+<footer> MOTO MAP · İlk çalışan prototip · Veriler bu cihazda saklanır.</footer>
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+// Kendi Supabase Project URL ve Publishable (anon) key bilgilerini aşağıya ekle.
+const SUPABASE_URL = 'https://nlgmapjlxdivdvunfivh.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_JNwwJkMo823ImgvODhKElg_0Hp-Ku7_';
+const configured = !SUPABASE_URL.includes('PASTE_') && !SUPABASE_KEY.includes('PASTE_');
+const supabase = configured ? createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+function go(page){$$('.page').forEach(x=>x.classList.toggle('hidden',x.id!==page));$$('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===page));}
+$$('.nav button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
+$$('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
+const theme=$('#theme'); theme.value=localStorage.getItem('moto-theme')||'dark'; document.body.dataset.theme=theme.value;
+theme.addEventListener('change',()=>{document.body.dataset.theme=theme.value;localStorage.setItem('moto-theme',theme.value)});
+const status=$('#authStatus'), authForm=$('#authForm'), postForm=$('#postForm');
+let currentUser=null;
+function parsePost(content){const marker='\n---MOTO-MAP---\n';const i=content.indexOf(marker);return i<0?{title:'MOTO MAP gönderisi',body:content}:{title:content.slice(0,i),body:content.slice(i+marker.length)}}
+function escapeText(s){return String(s??'')}
+function requireConfig(){if(!configured){status.textContent='Bağlantı bilgileri henüz eklenmedi. index.html içindeki iki alanı doldur.';return false}return true}
+async function refreshAuth(){if(!configured){status.textContent='Supabase bağlantı bilgilerini index.html dosyasına eklemen gerekiyor.';return}const {data:{user}}=await supabase.auth.getUser();currentUser=user;$('#logoutBtn').classList.toggle('hidden',!user);$('#signupBtn').classList.toggle('hidden',!!user);$('#loginBtn').classList.toggle('hidden',!!user);$('#authUsername').classList.toggle('hidden',!!user);status.textContent=user?`Giriş yapıldı: ${user.email}`:'Gönderileri ortak görmek için giriş yap veya hesap oluştur.';postForm.querySelector('button[type="submit"]').disabled=!user;await renderPosts()}
+async function profileName(uid){const {data}=await supabase.from('profiles').select('username').eq('id',uid).maybeSingle();return data?.username||'MOTO MAP üyesi'}
+$('#signupBtn').addEventListener('click',async e=>{e.preventDefault();if(!requireConfig())return;const email=$('#authEmail').value.trim(),password=$('#authPassword').value,username=$('#authUsername').value.trim();if(!username){status.textContent='Kayıt için kullanıcı adı yaz.';return}const {data,error}=await supabase.auth.signUp({email,password,options:{data:{username}}});if(error){status.textContent=error.message;return}if(data.user){const {error:pe}=await supabase.from('profiles').upsert({id:data.user.id,username},{onConflict:'id'});if(pe){status.textContent='Hesap açıldı; profil kaydı için: '+pe.message;return}}status.textContent='Kayıt isteği gönderildi. E-posta doğrulaması istenirse gelen kutunu kontrol et.';await refreshAuth()});
+$('#loginBtn').addEventListener('click',async()=>{if(!requireConfig())return;const {error}=await supabase.auth.signInWithPassword({email:$('#authEmail').value.trim(),password:$('#authPassword').value});status.textContent=error?error.message:'Giriş başarılı.';if(!error)await refreshAuth()});
+$('#logoutBtn').addEventListener('click',async()=>{await supabase.auth.signOut();await refreshAuth()});
+supabase?.auth.onAuthStateChange(()=>{setTimeout(refreshAuth,0)});
+async function renderPosts(){const host=$('#posts');host.replaceChildren();if(!configured){host.textContent='Supabase bağlantısı bekleniyor.';return}const {data:posts,error}=await supabase.from('posts').select('id,user_id,content,created_at').order('created_at',{ascending:false});if(error){host.textContent='Gönderiler yüklenemedi: '+error.message;return}if(!posts?.length){const p=document.createElement('p');p.className='muted';p.textContent='Henüz gönderi yok. İlk paylaşımı sen yapabilirsin.';host.append(p);return}
+for(const p of posts){const parsed=parsePost(p.content),name=await profileName(p.user_id);const el=document.createElement('article');el.className='post';const author=document.createElement('span');author.className='post-author';author.textContent=name;const h=document.createElement('h3');h.textContent=parsed.title;const body=document.createElement('p');body.textContent=parsed.body;const small=document.createElement('small');small.textContent=new Date(p.created_at).toLocaleString('tr-TR');const actions=document.createElement('div');actions.className='post-actions';const like=document.createElement('button');like.className='btn';const {data:likes}=await supabase.from('likes').select('user_id').eq('post_id',p.id);const liked=!!currentUser&&likes?.some(x=>x.user_id===currentUser.id);like.textContent=`♥ ${likes?.length||0} Beğeni`;like.addEventListener('click',async()=>{if(!currentUser){status.textContent='Beğenmek için giriş yap.';return}if(liked){await supabase.from('likes').delete().eq('post_id',p.id).eq('user_id',currentUser.id)}else{const {error}=await supabase.from('likes').insert({post_id:p.id,user_id:currentUser.id});if(error)status.textContent=error.message}await renderPosts()});actions.append(like);if(currentUser?.id===p.user_id){const del=document.createElement('button');del.className='btn';del.textContent='Sil';del.addEventListener('click',async()=>{if(confirm('Gönderi silinsin mi?')){await supabase.from('posts').delete().eq('id',p.id);await renderPosts()}});actions.append(del)}
+const comments=document.createElement('div');comments.className='comment-list';const {data:rows}=await supabase.from('comments').select('id,user_id,content,created_at').eq('post_id',p.id).order('created_at');for(const c of rows||[]){const item=document.createElement('div');item.className='comment';const who=document.createElement('strong');who.textContent=(await profileName(c.user_id))+': ';const txt=document.createElement('span');txt.textContent=c.content;item.append(who,txt);comments.append(item)}const form=document.createElement('form');form.className='comment-form';const input=document.createElement('input');input.className='field';input.placeholder='Yorum yaz...';input.maxLength=1000;input.required=true;const send=document.createElement('button');send.className='btn primary';send.textContent='Yorum yap';send.type='submit';form.append(input,send);form.addEventListener('submit',async e=>{e.preventDefault();if(!currentUser){status.textContent='Yorum yapmak için giriş yap.';return}const {error}=await supabase.from('comments').insert({post_id:p.id,user_id:currentUser.id,content:input.value.trim()});if(error){status.textContent=error.message;return}await renderPosts()});el.append(author,h,body,small,actions,comments,form);host.append(el)}}
+postForm.addEventListener('submit',async e=>{e.preventDefault();if(!currentUser){status.textContent='Gönderi paylaşmak için giriş yap.';return}const title=$('#postTitle').value.trim(),body=$('#postBody').value.trim();const {error}=await supabase.from('posts').insert({user_id:currentUser.id,content:title+'\n---MOTO-MAP---\n'+body});if(error){status.textContent='Gönderi eklenemedi: '+error.message;return}e.target.reset();await renderPosts()});
+const prof=JSON.parse(localStorage.getItem('moto-profile')||'{"name":"","about":""}');$('#displayName').value=prof.name||'';$('#about').value=prof.about||'';$('#profileForm').addEventListener('submit',async e=>{e.preventDefault();localStorage.setItem('moto-profile',JSON.stringify({name:$('#displayName').value.trim(),about:$('#about').value.trim()}));$('#savedMsg').textContent='Yerel profil notu kaydedildi.'});
+$('#clearBtn').addEventListener('click',()=>{if(confirm('Bu cihazdaki tema ve yerel profil notları silinsin mi?')){['moto-profile','moto-theme'].forEach(k=>localStorage.removeItem(k));location.reload()}});
+let installPrompt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('#installBtn').hidden=false});$('#installBtn').addEventListener('click',async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$('#installBtn').hidden=true});
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+await refreshAuth();
+</script>
+</body></html>
