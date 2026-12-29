@@ -1,0 +1,23 @@
+{
+  "name": "MOTO MAP",
+  "short_name": "MOTO MAP",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#09130f",
+  "theme_color": "#0b1712",
+  "description": "Motosiklet dünyası için topluluk ve bilgi alanı",
+  "icons": [
+    {
+      "src": "./apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
