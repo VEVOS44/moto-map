@@ -289,7 +289,7 @@ $('#locateMeBtn').addEventListener('click',()=>{
   },{enableHighAccuracy:false,timeout:12000,maximumAge:60000});
 });
 
-$$('.map-filter').forEach(b=>b.addEventListener('click',()=>{$$('.map-filter').forEach(x=>x.classList.remove('active'));b.classList.add('active');activeCategory=b.dataset.category;renderPlaces();}));
+$$('.map-filter').forEach(b=>b.EventListener('click',()=>{$$('.map-filter').forEach(x=>x.classList.remove('active'));b.classList.add('active');activeCategory=b.dataset.category;renderPlaces();}));
 $('#placeForm').addEventListener('submit',async e=>{
   e.preventDefault();
   if(!currentUser){status('#placeStatus','Yer önermek için önce giriş yapmalısın.');return;}
