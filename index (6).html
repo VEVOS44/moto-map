@@ -1,0 +1,1258 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1712"><title>MOTO MAP</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<style>
+:root{--bg:#080b0a;--panel:#111614;--panel2:#191f1c;--line:#29332e;--fg:#f3f7f4;--muted:#9ba9a1;--accent:#72f0a5;--danger:#ff756f;--accent-ink:#06130b} [data-theme=light]{--bg:#f4f6fa;--panel:#ffffff;--panel2:#edf1f7;--line:#d7deea;--fg:#172033;--muted:#647087;--accent:#2868d7;--danger:#e23e52;--accent-ink:#ffffff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px system-ui,-apple-system,Segoe UI,sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}header{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line);padding:13px max(18px,calc((100vw - 1160px)/2));display:flex;align-items:center;justify-content:space-between}.brand{font-size:21px;font-weight:900;letter-spacing:.8px}.brand span{color:var(--accent)}.top-actions{display:flex;gap:8px;align-items:center}.btn,.field{background:var(--panel2);border:1px solid var(--line);color:var(--fg);border-radius:12px;padding:10px 13px}.btn.primary{background:var(--accent);border-color:var(--accent);color:#062012;font-weight:800}.wrap{max-width:1160px;margin:24px auto;padding:0 18px;display:grid;grid-template-columns:230px 1fr;gap:18px}aside,.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px}.nav{display:grid;gap:8px}.nav button{width:100%;text-align:left;background:transparent;color:var(--muted);border:1px solid transparent;border-radius:12px;padding:12px}.nav button.active{background:var(--panel2);border-color:var(--line);color:var(--accent);font-weight:800}.eyebrow{font-size:11px;letter-spacing:1.5px;color:var(--accent);font-weight:900}h1{font-size:29px;margin:7px 0 10px}h2{font-size:21px;margin:5px 0 14px}h3{font-size:16px;margin:0 0 7px}.muted{color:var(--muted);line-height:1.5}.stack{display:grid;gap:13px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.tile{background:var(--panel2);border:1px solid var(--line);border-radius:15px;padding:15px}.tile p{margin:6px 0 0;color:var(--muted);font-size:13px;line-height:1.5}.mapbox{height:310px;border:1px solid #355344;border-radius:17px;overflow:hidden;position:relative;background:#172b23}.mapbox svg{width:100%;height:100%;display:block}.maptag{position:absolute;top:12px;left:12px;background:#07140fe8;color:#e9f8ed;border-radius:10px;padding:8px 10px;font-size:12px}form{display:grid;gap:9px}.field{width:100%;outline:none}.field:focus{border-color:var(--accent)}textarea.field{min-height:90px;resize:vertical}.post{padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel2)}.post small{color:var(--muted)}.post-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.comment-list{display:grid;gap:7px;margin-top:10px}.comment{border-left:2px solid var(--line);padding:7px 10px;color:var(--muted);font-size:13px}.comment-form{display:flex;gap:8px;margin-top:10px}.comment-form .field{min-width:0;flex:1}.post-author{font-weight:750;color:var(--accent);margin-right:8px}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.space{justify-content:space-between}.hidden{display:none!important}.notice{border-left:3px solid var(--accent);padding:10px 12px;background:var(--panel2);border-radius:8px;color:var(--muted);font-size:13px}footer{max-width:1160px;margin:0 auto 30px;padding:0 18px;color:var(--muted);font-size:12px}.authbox{max-width:520px}.map-layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(260px,1fr);gap:14px}.real-map{height:520px;border:1px solid var(--line);border-radius:17px;overflow:hidden;background:#dce7df;z-index:1}.map-tools{display:flex;gap:8px;flex-wrap:wrap}.map-filter.active{background:var(--accent);color:#062012;border-color:var(--accent);font-weight:800}.place-card{padding:12px;border:1px solid var(--line);border-radius:13px;background:var(--panel2);margin-top:9px}.favorite-btn.saved{color:var(--accent);border-color:var(--accent)}
+.post-media{display:block;width:100%;max-height:560px;object-fit:contain;background:#07140f;border-radius:13px;margin:12px 0;border:1px solid var(--line)}
+.post-caption{white-space:pre-wrap;overflow-wrap:anywhere}
+#postPhotoPreview img{display:block;max-width:100%;max-height:220px;border-radius:12px;margin-top:8px}
+
+.photo-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px}
+.photo-gallery img{width:100%;height:130px;object-fit:cover;border-radius:12px;border:1px solid var(--line);background:var(--panel2);cursor:pointer}
+.photo-empty{padding:14px;border:1px dashed var(--line);border-radius:12px;color:var(--muted);font-size:13px}.place-card p{margin:5px 0;color:var(--muted);font-size:13px}.leaflet-container{font:14px system-ui,-apple-system,Segoe UI,sans-serif}.map-help{font-size:12px;color:var(--muted)}
+.map-search-row{align-items:flex-start}.map-search-wrap{position:relative;flex:1;min-width:220px}
+.map-search-results{position:absolute;top:calc(100% + 5px);left:0;right:0;z-index:20;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 28px #0005;overflow:hidden;max-height:260px;overflow-y:auto}
+.map-search-results button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:var(--panel);color:var(--fg);padding:11px 13px}
+.map-search-results button:hover,.map-search-results button:focus{background:var(--panel2);outline:2px solid var(--accent);outline-offset:-2px}
+@media(max-width:760px){.map-search-row{display:grid;grid-template-columns:1fr 1fr}.map-search-wrap{grid-column:1/-1}.map-search-row>button{width:100%}}@media(max-width:760px){.map-layout{grid-template-columns:1fr}.real-map{height:390px}}.status{font-size:13px;color:var(--muted);min-height:20px}.danger{color:var(--danger)}
+@media(max-width:760px){.wrap{display:flex;flex-direction:column;margin:14px auto}.nav{grid-template-columns:repeat(5,1fr)}.nav button{text-align:center;padding:10px 4px;font-size:12px}.grid{grid-template-columns:1fr}.mapbox{height:250px}header{padding:12px 15px}.brand{font-size:18px}}
+
+/* Responsive layout: desktop, tablet and phones */
+img, video, canvas, iframe { max-width: 100%; }
+button, .btn, .field { min-height: 42px; }
+.wrap { width: min(calc(100% - 24px), 1160px); grid-template-columns: 230px minmax(0, 1fr); }
+main { min-width: 0; width: 100%; }
+body { overflow-x: hidden; }
+.grid > *, .map-layout > *, .panel, .tile { min-width: 0; }
+.photo-gallery img { max-width: 100%; }
+@media (max-width: 980px) {
+  .wrap { grid-template-columns: 190px minmax(0, 1fr); gap: 12px; width: min(calc(100% - 24px), 1160px); }
+  .map-layout { grid-template-columns: minmax(0, 1.25fr) minmax(230px, 1fr); }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  header { position: sticky; padding: 10px 12px; gap: 8px; }
+  .top-actions { gap: 6px; }
+  .top-actions .btn { padding: 8px 9px; }
+  .wrap { display: flex; flex-direction: column; width: 100%; margin: 10px auto; padding: 0 10px; gap: 10px; }
+  aside { padding: 12px; border-radius: 15px; }
+  aside > h2, aside > p, aside > .eyebrow, aside > .notice { display: none; }
+  .nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .nav button { min-width: 0; text-align: center; padding: 9px 4px; font-size: 12px; line-height: 1.25; overflow-wrap: anywhere; }
+  main { width: 100%; }
+  .panel { padding: 13px; border-radius: 15px; }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .map-layout { grid-template-columns: minmax(0, 1fr); }
+  .real-map { height: min(58vh, 420px); min-height: 280px; }
+  .map-search-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .map-search-wrap { grid-column: 1 / -1; min-width: 0; }
+  .map-search-row > button { width: 100%; }
+  .comment-form { flex-wrap: wrap; }
+  .comment-form .field { flex: 1 1 180px; }
+  h1 { font-size: clamp(23px, 6vw, 29px); }
+  footer { padding: 0 12px; }
+}
+@media (max-width: 420px) {
+  .brand { font-size: 16px; letter-spacing: .2px; }
+  .top-actions { gap: 4px; }
+  .top-actions .btn { font-size: 12px; padding: 7px 6px; }
+  .grid { grid-template-columns: minmax(0, 1fr); }
+  .nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .nav button { font-size: 12px; }
+  .map-search-row { grid-template-columns: minmax(0, 1fr); }
+  .map-search-wrap { grid-column: auto; }
+  .photo-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .photo-gallery img { height: 115px; }
+}
+
+
+/* MOTO MAP premium visual system */
+body{letter-spacing:.05px;background:var(--bg)}
+header{background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(18px);padding-top:15px;padding-bottom:15px}
+.brand{font-size:23px;letter-spacing:1.1px}.brand span{color:var(--accent)}
+.wrap{max-width:1320px;grid-template-columns:248px minmax(0,1fr);gap:22px;margin-top:26px}
+aside{position:sticky;top:88px;height:fit-content;min-height:calc(100vh - 118px);padding:22px 16px;border-radius:22px;background:var(--panel);box-shadow:0 16px 45px #00000012}
+aside .eyebrow{padding:0 10px}aside>h2,aside>p{padding-left:10px;padding-right:10px}
+.nav{gap:6px;margin:22px 0}.nav button{padding:13px 14px;border-radius:13px;font-weight:650;transition:background .18s,border-color .18s,color .18s}.nav button.active{background:var(--panel2);border-color:var(--line);color:var(--accent)}.nav button:hover{background:var(--panel2);color:var(--fg)}
+main.stack{gap:18px}.page{gap:18px}.panel{border-radius:20px;box-shadow:0 12px 35px #0000000b}.btn,.field{border-radius:13px}.btn{font-weight:650}.btn.primary{background:var(--accent);color:var(--accent-ink);box-shadow:0 7px 20px color-mix(in srgb,var(--accent) 18%,transparent)}
+.home-page{gap:25px}.home-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;padding:8px 2px 0}.home-heading h1{font-size:clamp(30px,4vw,48px);line-height:1.08;letter-spacing:-1.7px;margin:10px 0}.headline-accent{color:var(--accent)}.home-heading .muted{max-width:520px}.home-badge{white-space:nowrap;border:1px solid var(--line);background:var(--panel);padding:10px 13px;border-radius:99px;color:var(--muted);font-size:12px;font-weight:700}.pulse-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin-right:8px;box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 15%,transparent)}
+.hero-panel{min-height:350px;position:relative;overflow:hidden;border:1px solid var(--line);border-radius:24px;background:radial-gradient(ellipse at 80% 40%,color-mix(in srgb,var(--accent) 13%,var(--panel2)),transparent 45%),linear-gradient(120deg,var(--panel) 15%,var(--panel2));display:grid;grid-template-columns:1fr 1fr;padding:34px 36px 48px;isolation:isolate}.hero-copy{position:relative;z-index:2;max-width:440px}.hero-kicker,.tile-label{font-size:10px;letter-spacing:1.8px;font-weight:900;color:var(--accent)}.hero-copy h2{font-size:clamp(30px,4vw,47px);line-height:1.04;letter-spacing:-1.5px;margin:14px 0}.hero-copy p{color:var(--muted);line-height:1.6;max-width:360px}.hero-cta{margin-top:12px;padding:12px 17px}.hero-art{position:relative;min-height:245px;overflow:hidden}.art-orbit{position:absolute;border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);border-radius:50%;transform:rotate(-22deg)}.orbit-one{width:370px;height:190px;right:5px;top:30px}.orbit-two{width:290px;height:145px;right:44px;top:52px}.art-road{position:absolute;width:420px;height:130px;right:-8px;top:88px;border-top:2px solid color-mix(in srgb,var(--accent) 55%,transparent);border-bottom:2px solid color-mix(in srgb,var(--accent) 35%,transparent);transform:rotate(-25deg);border-radius:50%;box-shadow:0 0 35px color-mix(in srgb,var(--accent) 12%,transparent)}.art-word{position:absolute;right:70px;top:65px;font-size:clamp(75px,10vw,130px);font-weight:950;letter-spacing:-10px;color:color-mix(in srgb,var(--fg) 13%,transparent)}.art-word span{color:var(--accent)}.art-pin{position:absolute;z-index:2;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:22px;box-shadow:0 0 0 8px color-mix(in srgb,var(--accent) 13%,transparent)}.pin-one{top:45px;right:80px}.pin-two{bottom:34px;right:210px;width:30px;height:30px;font-size:15px}.art-caption{position:absolute;right:6px;bottom:10px;font-size:9px;line-height:1.5;letter-spacing:2px;color:var(--muted);font-weight:800}.hero-foot{position:absolute;bottom:0;left:0;right:0;border-top:1px solid var(--line);padding:12px 20px;display:flex;justify-content:space-between;color:var(--muted);font-size:9px;font-weight:800;letter-spacing:1.4px}
+.section-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}.section-heading h2{margin:5px 0 0;font-size:23px;letter-spacing:-.5px}.small-note{font-size:12px}.home-cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.feature-tile{position:relative;padding:19px;border-radius:18px;min-height:205px;transition:transform .18s,border-color .18s}.feature-tile:hover{transform:translateY(-3px);border-color:var(--accent)}.tile-icon{display:grid;place-items:center;width:38px;height:38px;border:1px solid var(--line);background:var(--panel);border-radius:12px;color:var(--accent);font-size:20px;margin-bottom:17px}.feature-tile h3{font-size:17px;margin:7px 0}.feature-tile p{font-size:13px;line-height:1.55;min-height:42px}.tile-link{padding:7px 0;border:0;background:transparent;color:var(--accent);font-size:12px}.tile-link span{margin-left:7px}.home-bottom{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 24px;border:1px solid var(--line);border-radius:18px;background:var(--panel)}.home-bottom h2{font-size:21px;line-height:1.25;margin:7px 0 0}
+[data-theme=light] .hero-panel{background:radial-gradient(ellipse at 80% 40%,#dce8ff,transparent 48%),linear-gradient(120deg,#fff,#edf2fa)}[data-theme=light] .hero-copy h2{color:#172033}[data-theme=light] .art-word{color:#d5ddeb}[data-theme=light] .art-orbit{border-color:#2868d74d}[data-theme=light] .art-road{border-color:#2868d77a}
+@media(max-width:980px){.wrap{grid-template-columns:200px minmax(0,1fr);gap:14px}.hero-panel{padding:27px 25px 48px}.home-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){header{position:sticky}.wrap{display:flex;flex-direction:column;margin:10px auto 90px;padding:0 10px}aside{position:fixed;z-index:8;left:10px;right:10px;bottom:9px;top:auto;min-height:0;height:auto;padding:7px;border-radius:17px;box-shadow:0 12px 40px #0007}aside .nav{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:0}aside .nav button{padding:9px 2px;font-size:10px;line-height:1.15;text-align:center;min-height:49px;border-radius:11px}aside .notice{display:none}.home-heading{align-items:flex-start;flex-direction:column}.home-heading h1{font-size:34px}.home-badge{font-size:11px}.hero-panel{grid-template-columns:1fr;min-height:380px;padding:25px 20px 48px}.hero-copy{max-width:100%}.hero-copy h2{font-size:36px}.hero-art{position:absolute;right:-25px;bottom:20px;width:62%;height:180px;min-height:0;opacity:.62}.art-word{font-size:80px;right:28px;top:45px}.orbit-one{width:240px;height:120px;right:0;top:25px}.orbit-two{width:190px;height:95px;right:25px;top:38px}.art-road{width:280px;top:80px}.pin-one{right:40px;top:15px}.pin-two{right:140px;bottom:15px}.art-caption{display:none}.home-cards{grid-template-columns:1fr}.feature-tile{min-height:0}.feature-tile p{min-height:0}.section-heading{align-items:flex-start;flex-direction:column}.home-bottom{align-items:flex-start;flex-direction:column}.home-bottom .btn{width:100%}}
+@media(max-width:420px){.home-heading h1{font-size:30px}.hero-panel{min-height:365px}.hero-copy h2{font-size:32px}.hero-art{width:60%;opacity:.45}.home-bottom{padding:18px}}
+
+
+.auth-panel{max-width:520px}.auth-form{gap:11px}.auth-form h2{margin:0 0 5px}.auth-form label{font-size:13px;color:var(--muted);font-weight:700}.auth-form .btn.primary{width:100%;margin-top:7px}.auth-switch{text-align:center;margin:8px 0 0;font-size:13px}.auth-link{border:0;background:transparent;color:var(--accent);font-weight:800;padding:4px 2px;min-height:unset}.auth-link:hover{text-decoration:underline}
+
+.global-search-wrap{position:relative;width:min(300px,34vw)}.global-search{width:100%;min-width:150px;padding:9px 12px;border-radius:999px}.global-search-results{position:absolute;top:calc(100% + 9px);left:0;right:0;z-index:20;max-height:340px;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:6px;box-shadow:0 14px 38px #0006}.global-search-item{width:100%;display:flex;align-items:center;gap:10px;text-align:left;padding:9px;border:0;border-radius:10px;background:transparent;color:var(--fg)}.global-search-item:hover{background:var(--panel2)}.global-search-item img{width:38px;height:38px;border-radius:50%;object-fit:cover}.global-search-empty{padding:12px;color:var(--muted);font-size:13px}
+@media(max-width:600px){header{flex-wrap:wrap}.brand{flex:1}.top-actions{width:100%;justify-content:space-between}.global-search-wrap{width:auto;flex:1}.global-search{min-width:0}.global-search-results{min-width:230px}}
+
+/* MOTO MAP mobile-first bottom navigation refinement */
+#mobileMoreBtn,.mobile-more-menu{display:none}
+@media(max-width:760px){
+  .wrap{margin-bottom:125px!important;padding-bottom:18px!important}
+  aside{position:fixed!important;z-index:30!important;left:10px!important;right:10px!important;bottom:max(8px,env(safe-area-inset-bottom))!important;top:auto!important;width:auto!important;min-height:0!important;height:auto!important;padding:7px!important;border:1px solid var(--line)!important;border-radius:19px!important;background:color-mix(in srgb,var(--panel) 94%,transparent)!important;backdrop-filter:blur(18px);box-shadow:0 12px 38px #0008!important}
+  aside .nav{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:3px!important;margin:0!important}
+  aside .nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:54px;padding:7px 1px!important;text-align:center!important;font-size:0!important;line-height:1!important;border-radius:12px!important;white-space:nowrap;overflow:hidden}
+  aside .nav button::after{display:block!important;font-size:10px!important;font-weight:700!important;line-height:1.15!important;letter-spacing:-.2px!important;white-space:nowrap!important}
+  aside .nav button[data-page="home"]::after{content:"Ana Sayfa";font-size:10px!important}
+  aside .nav button[data-page="explore"]::after{content:"Keşfet"}
+  aside .nav button[data-page="map"]::after{content:"Harita"}
+  aside .nav button[data-page="community"]::after{content:"Topluluk"}
+  aside .nav button[data-page="profile"]::after{content:"Profil"}
+  aside .nav button[data-page="home"]{font-size:18px!important}
+  aside .nav button[data-page="library"],aside .nav button[data-page="favorites"]{display:none!important}
+  #mobileMoreBtn{display:flex!important;font-size:0!important}
+  #mobileMoreBtn::after{content:"Daha";font-size:10px!important;font-weight:700!important;line-height:1.15}
+  .mobile-more-menu{position:absolute;display:grid;right:8px;bottom:69px;min-width:165px;gap:4px;padding:7px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 35px #0008}
+  .mobile-more-menu.hidden{display:none!important}
+  .mobile-more-menu button{width:100%;text-align:left;padding:10px 12px;border:0;border-radius:9px;background:var(--panel2);color:var(--fg);font-size:13px}
+}
+
+
+/* V10: explicit icon/label markup prevents inherited desktop text from colliding */
+@media(max-width:760px){
+  aside .nav{grid-template-columns:repeat(6,minmax(0,1fr))!important;align-items:stretch!important}
+  aside .nav button{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:5px!important;padding:7px 1px!important;min-height:58px!important;font-size:0!important;line-height:1!important;overflow:hidden!important;color:var(--muted)!important}
+  aside .nav button .nav-icon{display:block!important;font-size:20px!important;line-height:1!important;color:inherit!important}
+  aside .nav button .nav-label{display:block!important;font-size:10px!important;line-height:1.1!important;font-weight:750!important;letter-spacing:-.25px!important;color:inherit!important;white-space:nowrap!important}
+  aside .nav button.active{color:var(--accent)!important}
+  aside .nav button[data-page="library"],aside .nav button[data-page="favorites"]{display:none!important}
+  #mobileMoreBtn{display:flex!important;font-size:0!important}
+  #mobileMoreBtn .nav-icon{font-size:19px!important}
+  #mobileMoreBtn .nav-label{font-size:10px!important}
+}
+
+
+/* V11: remove leftover pseudo-labels from earlier mobile menu versions */
+@media(max-width:760px){
+  aside .nav button::before,
+  aside .nav button::after,
+  #mobileMoreBtn::before,
+  #mobileMoreBtn::after{content:none!important;display:none!important}
+  aside .nav button{width:100%!important;min-width:0!important;max-width:none!important;box-sizing:border-box!important}
+  aside .nav button .nav-icon,
+  aside .nav button .nav-label{position:static!important;transform:none!important;max-width:100%!important}
+  aside .nav button .nav-label{overflow:hidden!important;text-overflow:clip!important}
+  aside .nav{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+  aside{padding:7px!important}
+}
+
+
+/* V12: notification bell in the global header */
+.notification-top-btn{position:relative;flex:0 0 auto;min-width:42px;height:42px;padding:7px 11px;font-size:21px;line-height:1}
+.notification-badge{position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-size:10px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;border:2px solid var(--panel)}
+.notification-badge:empty{display:none}
+@media(max-width:760px){
+  header{padding:12px 14px!important}
+  .top-actions{display:flex!important;align-items:center!important;gap:7px!important}
+  .global-search-wrap{min-width:0!important;flex:1 1 auto!important}
+  .notification-top-btn{width:42px!important;min-width:42px!important;height:42px!important;padding:6px!important}
+  #theme{max-width:46px!important;width:46px!important;padding:8px 3px!important;font-size:0!important}
+  #theme option{font-size:14px}
+}
+
+
+/* V13 - polished mobile navigation: five equal tabs + top notification bell */
+@media (max-width:760px){
+  .wrap{margin:10px auto 0!important;padding:0 10px 112px!important;}
+  .wrap>aside{position:fixed!important;z-index:1000!important;left:12px!important;right:12px!important;bottom:max(10px,env(safe-area-inset-bottom))!important;top:auto!important;width:auto!important;height:auto!important;min-height:0!important;box-sizing:border-box!important;padding:8px!important;margin:0!important;border:1px solid var(--line)!important;border-radius:22px!important;background:rgba(15,23,20,.96)!important;backdrop-filter:blur(20px)!important;box-shadow:0 10px 35px rgba(0,0,0,.38)!important;
+  }
+  .wrap>aside>.eyebrow,.wrap>aside>h2,.wrap>aside>p,.wrap>aside>.notice{display:none!important}
+  .wrap>aside>.nav{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:4px!important;width:100%!important;margin:0!important;align-items:stretch!important}
+  .wrap>aside>.nav>button{appearance:none!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:6px!important;width:100%!important;min-width:0!important;min-height:66px!important;height:66px!important;box-sizing:border-box!important;margin:0!important;padding:7px 1px!important;overflow:hidden!important;border:1px solid transparent!important;border-radius:15px!important;background:transparent!important;color:var(--muted)!important;font-size:0!important;line-height:1!important;text-align:center!important;white-space:normal!important;}
+  .wrap>aside>.nav>button::before,.wrap>aside>.nav>button::after,.wrap>aside>.nav>button.active::before,.wrap>aside>.nav>button.active::after{content:none!important;display:none!important}
+  .wrap>aside>.nav>button .nav-icon{display:block!important;position:static!important;transform:none!important;margin:0!important;padding:0!important;font-size:21px!important;line-height:1!important;font-weight:500!important;color:inherit!important}
+  .wrap>aside>.nav>button .nav-label{display:block!important;position:static!important;transform:none!important;margin:0!important;padding:0!important;max-width:100%!important;overflow:hidden!important;text-overflow:clip!important;font-size:10px!important;line-height:1.1!important;letter-spacing:0!important;font-weight:700!important;color:inherit!important;white-space:nowrap!important}
+  .wrap>aside>.nav>button.active{background:rgba(52,211,153,.13)!important;border-color:rgba(52,211,153,.35)!important;color:var(--accent)!important;}
+  .wrap>aside>.nav>button[data-page="library"],.wrap>aside>.nav>button[data-page="favorites"],#mobileMoreBtn{display:none!important}
+  #mobileMoreMenu{display:none!important}
+  header{position:sticky!important;top:0!important;z-index:900!important;}
+  header .top-actions{display:flex!important;align-items:center!important;gap:7px!important;min-width:0!important;}
+  header .global-search-wrap{flex:1 1 auto!important;min-width:0!important;width:auto!important;}
+  header .global-search{width:100%!important;min-width:0!important;box-sizing:border-box!important;}
+  header .notification-top-btn{flex:0 0 42px!important;width:42px!important;min-width:42px!important;height:42px!important;padding:6px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;}
+  header #theme{flex:0 0 42px!important;width:42px!important;max-width:42px!important;padding:7px 2px!important;font-size:0!important;}
+}
+
+
+/* V14: make the notification control unmistakable on compact screens */
+.notification-top-btn{display:inline-flex!important;align-items:center!important;justify-content:center!important;visibility:visible!important;opacity:1!important;z-index:950!important;border:1px solid var(--line)!important;border-radius:13px!important;background:var(--panel2)!important;color:var(--fg)!important;cursor:pointer!important}
+.notification-bell-icon{display:block!important;font-size:20px!important;line-height:1!important}
+.notification-top-btn:focus-visible{outline:2px solid var(--accent)!important;outline-offset:2px!important}
+@media(max-width:760px){
+  header .notification-top-btn{display:inline-flex!important;visibility:visible!important;opacity:1!important;flex:0 0 42px!important;width:42px!important;min-width:42px!important;height:42px!important;margin:0!important}
+  header .notification-bell-icon{font-size:19px!important}
+  header .top-actions{overflow:visible!important}
+}
+
+
+/* V15 Instagram-inspired motorcycle feed */
+.v15-home{max-width:760px;margin-inline:auto;width:100%;gap:20px}
+.v15-feed-head,.v15-section-title,.v15-feed-title{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.v15-feed-head h1{font-size:clamp(28px,4vw,40px);letter-spacing:-1.2px;margin:7px 0}
+.v15-feed-head .muted{margin:0}
+.v15-stories{padding:17px!important;border-radius:20px!important}
+.v15-section-title h2,.v15-feed-title h2{font-size:20px;margin:4px 0 0}
+.v15-story-track{display:flex;gap:17px;overflow-x:auto;padding:17px 2px 8px;scrollbar-width:none}
+.v15-story-track::-webkit-scrollbar{display:none}
+.v15-story{display:flex;flex:0 0 66px;flex-direction:column;align-items:center;gap:7px;min-width:0}
+.v15-story b{font-size:11px;max-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--fg)}
+.v15-story-ring{width:62px;height:62px;border-radius:50%;padding:3px;display:grid;place-items:center;background:linear-gradient(135deg,#b6ff5b,#0b9c62 55%,#164b36)}
+.v15-story-ring span{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;background:var(--panel2);border:3px solid var(--panel);font-size:23px}
+.v15-story-ring.v15-own{background:var(--line);border:1px dashed var(--accent);padding:2px}
+.v15-story-ring.v15-own span{color:var(--accent);font-size:27px}
+.v15-story-note{font-size:11px;color:var(--muted);margin:2px 0 0}
+.v15-home-posts{display:grid;gap:16px}
+.v15-home-posts .post{margin:0!important;border-radius:20px!important;overflow:hidden;padding:17px!important}
+.v15-home-posts .post-author{font-weight:800;font-size:14px}
+.v15-home-posts .post img,.v15-home-posts .post video{display:block;width:100%;max-height:520px;object-fit:cover;border-radius:14px;margin:12px 0}
+.v15-home-posts .post-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.v15-home-posts .comment-list{margin-top:12px}
+@media(max-width:760px){
+ .v15-home{gap:15px;margin:0 auto!important;padding:0 0 10px!important}
+ .v15-feed-head{align-items:flex-start;flex-direction:column}
+ .v15-feed-head>.btn{width:100%}
+ .v15-stories{padding:14px!important}
+ .v15-story-track{gap:13px}
+ .v15-feed-title{align-items:center}
+ .v15-feed-title h2{font-size:18px}
+ .v15-home-posts .post{padding:13px!important}
+}
+
+
+/* V16 hotfix: explicitly render the stories strip in the home feed */
+#home .v15-stories{
+  display:block!important;
+  visibility:visible!important;
+  opacity:1!important;
+  position:relative!important;
+  width:100%!important;
+  min-height:150px!important;
+  box-sizing:border-box!important;
+  margin:0!important;
+}
+#home .v15-stories .v15-story-track{
+  display:flex!important;
+  visibility:visible!important;
+  min-height:92px!important;
+}
+#home .v15-stories .v15-story,
+#home .v15-stories .v15-story-ring,
+#home .v15-stories .v15-story b{
+  visibility:visible!important;
+  opacity:1!important;
+}
+@media(max-width:760px){
+  #home .v15-stories{padding:15px!important;min-height:145px!important}
+  #home .v15-story-track{gap:14px!important}
+}
+
+
+/* Settings 2.0 — clean, calm and responsive */
+.settings-page{max-width:1050px;width:100%;margin-inline:auto;gap:20px}
+.settings-heading h1{margin-bottom:6px}
+.settings-layout{display:grid;grid-template-columns:205px minmax(0,1fr);gap:18px;align-items:start}
+.settings-menu{position:sticky;top:92px;display:grid;gap:5px;padding:9px;background:var(--panel);border:1px solid var(--line);border-radius:16px}
+.settings-menu a{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 13px;border-radius:10px;color:var(--muted);text-decoration:none;font-size:13px;font-weight:650}
+.settings-menu a:hover,.settings-menu a:focus-visible{background:var(--panel2);color:var(--fg);outline:none}
+.settings-menu a span{font-size:20px;color:var(--accent)}
+.settings-content{display:grid;gap:12px;min-width:0}
+.settings-section{padding:21px;scroll-margin-top:90px;gap:12px}
+.settings-section h2{margin:3px 0 4px;font-size:20px}
+.settings-section>p{margin:0}
+.settings-section-head{display:flex;justify-content:space-between;align-items:flex-start}
+.theme-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:5px}
+.theme-choice{display:flex;align-items:center;gap:11px;min-width:0;padding:13px;border:1px solid var(--line);border-radius:13px;background:var(--panel2);cursor:pointer}
+.theme-choice:has(input:checked){border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.theme-choice input{accent-color:var(--accent);width:16px;height:16px;flex:0 0 auto}
+.theme-swatch{width:32px;height:32px;border-radius:9px;border:1px solid var(--line);flex:0 0 auto}
+.theme-swatch-dark{background:linear-gradient(135deg,#080b0a 50%,#315b42 50%)}
+.theme-swatch-light{background:linear-gradient(135deg,#fff 50%,#dce5f4 50%)}
+.theme-choice strong,.theme-choice small{display:block}.theme-choice strong{font-size:13px}.theme-choice small{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.35}
+.settings-theme-select{max-width:240px}
+.settings-action-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.settings-action-row strong,.settings-action-row small{display:block}.settings-action-row small{margin-top:4px;font-size:12px}
+.settings-logout{align-self:flex-start}
+.settings-footnote{font-size:12px;color:var(--muted);line-height:1.5}
+@media(max-width:760px){
+ .settings-page{gap:14px;padding-bottom:8px}
+ .settings-layout{display:block}
+ .settings-menu{position:static;display:flex;overflow-x:auto;gap:4px;margin-bottom:12px;padding:6px;scrollbar-width:none}
+ .settings-menu::-webkit-scrollbar{display:none}
+ .settings-menu a{flex:0 0 auto;white-space:nowrap;padding:10px 11px;font-size:12px}
+ .settings-menu a span{display:none}
+ .settings-section{padding:16px;scroll-margin-top:80px}
+ .theme-choices{grid-template-columns:1fr}
+ .settings-action-row{align-items:flex-start;flex-direction:column}
+ .settings-action-row .btn{width:100%}
+ .settings-theme-select{max-width:none}
+}
+/* Keep Settings directly reachable in the phone bottom navigation. */
+@media(max-width:760px){
+ .wrap>aside>.nav{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+ .wrap>aside>.nav>button[data-page="settings"]{display:flex!important}
+ .wrap>aside>.nav>button[data-page="settings"] .nav-label{display:block!important}
+}
+
+
+
+/* MOTO MAP profile — premium editorial, desktop + responsive mobile */
+.profile-cover:before,.profile-cover:after,.profile-cover-copy,.profile-cover-coordinate{display:none!important;content:none!important}
+.profile-page{width:100%;max-width:1120px;margin:0 auto;gap:17px;min-width:0}
+.profile-page-heading{padding:2px 3px 0}
+.profile-page-heading h1{font-size:clamp(25px,3vw,32px);letter-spacing:-.8px;margin:5px 0 3px}
+.profile-page-heading p{margin:0;font-size:13px}
+.profile-shell{overflow:hidden;padding:0!important;border:1px solid var(--line);border-radius:22px;background:var(--panel);box-shadow:0 16px 45px #00000018}
+.profile-cover{height:205px;position:relative;isolation:isolate;overflow:hidden;background-image:linear-gradient(90deg,rgba(4,10,7,.23),rgba(4,10,7,.08)),url("data:image/jpeg;base64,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");background-size:cover;background-position:center 46%;background-color:#101b15}
+.profile-cover:before{content:"";position:absolute;z-index:-1;width:70%;height:190%;right:-3%;top:-82%;border:1px solid rgba(153,201,166,.19);border-radius:50%;transform:rotate(-22deg);box-shadow:0 0 0 21px rgba(130,190,145,.035),0 0 0 58px rgba(130,190,145,.025)}
+.profile-cover:after{content:"";position:absolute;z-index:-1;width:65%;height:85%;right:7%;bottom:-44%;border:2px solid rgba(150,198,161,.29);border-radius:50%;transform:rotate(-15deg);box-shadow:0 -17px 0 -15px rgba(150,198,161,.23),0 -35px 0 -33px rgba(150,198,161,.16)}
+.profile-cover-copy{position:absolute;left:30px;top:27px;display:grid;gap:5px;color:#e8f1e9}
+.profile-cover-copy span{font-size:10px;letter-spacing:3px;font-weight:850;color:#9fc2a8}
+.profile-cover-copy strong{font-size:clamp(28px,4vw,43px);line-height:1;font-weight:950;letter-spacing:-1.8px}
+.profile-cover-copy strong i{color:#79d99b;font-style:normal}
+.profile-cover-copy small{font-size:9px;letter-spacing:2.1px;color:#aab8ad;font-weight:700}
+.profile-cover-coordinate{position:absolute;right:22px;bottom:15px;color:#c4d4c7;font-size:10px;letter-spacing:1.2px;font-weight:700}
+.profile-summary{display:grid;grid-template-columns:158px minmax(0,1fr) 280px;gap:18px;align-items:center;padding:0 24px 24px}
+.profile-avatar-wrap{width:150px;height:150px;margin-top:-55px;position:relative;z-index:1;border-radius:50%;padding:4px;background:var(--panel);border:2px solid var(--accent);box-shadow:0 7px 28px #0006}
+#profileAvatarPreview{display:block!important;width:100%!important;height:100%!important;border-radius:50%!important;object-fit:cover!important;background:var(--panel2)!important;border:0!important}
+.profile-avatar-mark{position:absolute;right:0;bottom:5px;width:27px;height:27px;display:grid;place-items:center;border-radius:50%;background:var(--accent);color:var(--accent-ink);border:3px solid var(--panel);font-size:10px}
+.profile-main-info{min-width:0;padding-top:17px}
+.profile-heading-line{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.profile-account{min-width:0}
+.profile-account h2{font-size:clamp(22px,2.3vw,30px);line-height:1.1;letter-spacing:-.7px;margin:0 0 5px;overflow-wrap:anywhere}
+.profile-account .muted{font-size:12px;margin:0;overflow-wrap:anywhere}
+.profile-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.profile-actions .btn{min-height:42px;white-space:nowrap}
+.profile-actions .btn.primary{padding-inline:17px}
+.profile-settings-btn{width:43px;min-width:43px;padding:7px;font-size:18px}
+.profile-bio{color:var(--fg);font-size:14px;line-height:1.5;margin:12px 0 10px;overflow-wrap:anywhere}
+.profile-tags{display:flex;flex-wrap:wrap;gap:7px}
+.profile-tag{display:inline-flex;align-items:center;gap:5px;padding:7px 10px;border:1px solid var(--line);border-radius:999px;background:var(--panel2);color:var(--muted);font-size:11px;font-weight:700;max-width:100%;overflow-wrap:anywhere}
+.profile-stats{align-self:center;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-left:1px solid var(--line);padding-left:12px}
+.profile-stats>div{display:grid;justify-items:center;gap:4px;padding:8px 5px;border-right:1px solid var(--line);min-width:0}
+.profile-stats>div:last-child{border-right:0}
+.profile-stats strong{font-size:clamp(18px,2vw,24px);line-height:1.1;font-weight:850;letter-spacing:-.5px;overflow-wrap:anywhere}
+.profile-stats span{font-size:11px;color:var(--muted);text-align:center;white-space:nowrap}
+.profile-edit-form{margin:0 22px 22px;padding:20px;border:1px solid var(--line);border-radius:17px;background:var(--panel2);gap:14px}
+.profile-edit-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.profile-edit-heading h2{font-size:20px;margin:3px 0 0}
+.profile-edit-heading>.muted{font-size:11px}
+.profile-avatar-upload{display:flex;align-items:center;gap:13px;padding:12px;border:1px solid var(--line);border-radius:13px;background:var(--panel)}
+.profile-avatar-upload-preview{width:64px;height:64px;flex:0 0 64px;border-radius:50%;overflow:hidden;border:2px solid var(--accent)}
+.profile-avatar-upload-preview img{width:100%;height:100%;object-fit:cover}
+.profile-avatar-upload-fields{min-width:0;flex:1}
+.profile-avatar-upload-fields label,.profile-field label{font-size:12px;color:var(--muted);font-weight:750}
+.profile-edit-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.profile-field{display:grid;gap:6px;min-width:0}
+.profile-field-wide{grid-column:1/-1}
+.profile-field textarea.field{min-height:82px}
+.profile-edit-footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.profile-edit-footer .status{margin:0;min-width:0}
+.profile-tabs{display:flex;align-items:center;justify-content:space-around;gap:8px;padding:0 10px;border-bottom:1px solid var(--line);border-top:1px solid var(--line);background:var(--panel);border-radius:14px;overflow-x:auto;scrollbar-width:none}
+.profile-tabs::-webkit-scrollbar{display:none}
+.profile-tabs a{display:flex;align-items:center;justify-content:center;min-height:54px;flex:1 0 auto;padding:0 16px;border-bottom:3px solid transparent;color:var(--muted);text-decoration:none;font-size:13px;font-weight:750;white-space:nowrap}
+.profile-tabs a.active,.profile-tabs a:hover{color:var(--fg);border-bottom-color:var(--accent)}
+.profile-panels{display:grid;gap:14px;min-width:0}
+.profile-panel-block{min-width:0;padding:18px}
+.profile-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.profile-panel-heading h2{font-size:20px;margin:4px 0 0}
+.profile-count{font-size:12px;color:var(--muted);white-space:nowrap}
+.profile-post-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;min-width:0}
+.profile-post-grid>.muted{grid-column:1/-1}
+.profile-post-grid .post{min-width:0;display:flex;flex-direction:column;gap:8px;padding:11px;border-radius:15px;overflow:hidden}
+.profile-post-grid .post-media{max-height:320px;aspect-ratio:4/4.5;object-fit:cover;margin:2px 0;border-radius:11px}
+.profile-post-grid .post-caption{font-size:13px;line-height:1.5}
+.profile-post-grid .post small{font-size:10px}
+.profile-panel-lower{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(230px,.8fr);gap:14px;align-items:start;min-width:0}
+.profile-panel-block>.muted{font-size:12px;margin:0 0 12px}
+.profile-member-list{display:grid;gap:8px;min-width:0}
+.profile-about-item{display:flex;align-items:center;gap:12px;padding:13px 0;border-top:1px solid var(--line)}
+.profile-about-icon{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:11px;background:var(--panel2);color:var(--accent);font-size:19px}
+.profile-about-item small,.profile-about-item strong{display:block}
+.profile-about-item small{font-size:10px;margin-bottom:3px}
+.profile-about-item strong{font-size:13px;overflow-wrap:anywhere}
+@media(max-width:1050px){
+ .profile-summary{grid-template-columns:132px minmax(0,1fr);gap:15px;padding:0 18px 20px}
+ .profile-avatar-wrap{width:126px;height:126px;margin-top:-48px}
+ .profile-stats{grid-column:1/-1;border-left:0;border-top:1px solid var(--line);padding:12px 0 0}
+ .profile-main-info{padding-top:14px}
+ .profile-panel-lower{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:760px){
+ .profile-page{gap:12px;padding-bottom:8px}
+ .profile-page-heading{padding:0 2px}
+ .profile-page-heading h1{font-size:25px}
+ .profile-page-heading p{font-size:12px}
+ .profile-shell{border-radius:17px}
+ .profile-cover{height:150px;background-position:67% 46%}
+ .profile-cover-copy{left:17px;top:19px;gap:4px}
+ .profile-cover-copy span{font-size:8px;letter-spacing:2px}
+ .profile-cover-copy strong{font-size:30px}
+ .profile-cover-copy small{font-size:7px;letter-spacing:1.3px}
+ .profile-cover-coordinate{right:12px;bottom:10px;font-size:8px}
+ .profile-summary{grid-template-columns:88px minmax(0,1fr);gap:10px;padding:0 13px 15px;align-items:start}
+ .profile-avatar-wrap{width:86px;height:86px;margin-top:-34px;padding:3px}
+ .profile-avatar-mark{width:22px;height:22px;right:-1px;bottom:1px;font-size:8px}
+ .profile-main-info{padding-top:8px}
+ .profile-heading-line{display:block}
+ .profile-account h2{font-size:20px;margin-bottom:3px}
+ .profile-account .muted{font-size:10px}
+ .profile-bio{font-size:12px;line-height:1.4;margin:8px 0}
+ .profile-tags{gap:5px}
+ .profile-tag{padding:5px 7px;font-size:9px}
+ .profile-actions{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+ .profile-actions .btn{min-height:37px;font-size:11px;padding:7px 10px}
+ .profile-actions .btn.primary{flex:1 1 auto}
+ .profile-settings-btn{flex:0 0 38px!important;width:38px;min-width:38px;padding:5px!important}
+ .profile-stats{grid-column:1/-1;margin-top:4px;padding-top:10px}
+ .profile-stats>div{padding:5px 3px}
+ .profile-stats strong{font-size:19px}
+ .profile-stats span{font-size:10px}
+ .profile-edit-form{margin:0 10px 12px;padding:13px;border-radius:14px;gap:11px}
+ .profile-edit-heading{display:block}
+ .profile-edit-heading h2{font-size:18px}
+ .profile-edit-heading>.muted{display:block;margin-top:4px}
+ .profile-avatar-upload{padding:9px;gap:10px}
+ .profile-avatar-upload-preview{width:54px;height:54px;flex-basis:54px}
+ .profile-avatar-upload-fields label{font-size:11px}
+ .profile-avatar-upload-fields input{font-size:11px;padding:7px}
+ .profile-edit-fields{grid-template-columns:minmax(0,1fr);gap:10px}
+ .profile-field-wide{grid-column:auto}
+ .profile-edit-footer{align-items:stretch;flex-direction:column}
+ .profile-edit-footer .btn{width:100%}
+ .profile-tabs{justify-content:flex-start;padding:0 3px;border-radius:12px}
+ .profile-tabs a{min-height:48px;padding:0 15px;font-size:11px}
+ .profile-panel-block{padding:13px;border-radius:15px}
+ .profile-panel-heading h2{font-size:17px}
+ .profile-post-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .profile-post-grid .post{padding:8px;border-radius:12px}
+ .profile-post-grid .post-media{aspect-ratio:1/1;max-height:230px}
+ .profile-panel-lower{gap:10px}
+}
+@media(max-width:380px){
+ .profile-summary{grid-template-columns:76px minmax(0,1fr);gap:9px;padding-inline:10px}
+ .profile-avatar-wrap{width:74px;height:74px;margin-top:-28px}
+ .profile-account h2{font-size:18px}
+ .profile-tag{font-size:8px;padding:5px 6px}
+ .profile-actions .btn{font-size:10px;padding:6px 8px}
+ .profile-post-grid{gap:7px}
+}
+/* The same motorcycle cover image is retained in both themes. */
+
+</style>
+</head>
+<body data-theme="dark">
+<header><div class="brand">🏍️ MOTO <span>MAP</span></div><div class="top-actions"><div class="global-search-wrap"><input class="field global-search" id="memberSearch" type="search" maxlength="35" placeholder="⌕ Kullanıcı ara..." aria-label="Kullanıcı ara"><div id="globalSearchResults" class="global-search-results hidden"></div></div><button class="btn notification-top-btn" id="notificationButton" type="button" aria-label="Bildirimler" title="Bildirimler"><span class="notification-bell-icon" aria-hidden="true">🔔</span><span id="notificationBadge" class="notification-badge"></span></button><button class="btn" id="logoutBtn" hidden>Çıkış yap</button></div></header>
+<div class="wrap"><aside><div class="eyebrow">MOTO MAP</div><h2>Keşfetmeye başla.</h2><p class="muted">Motosiklet dünyasına dair topluluk, bilgi ve bakım notları.</p><nav class="nav"><button class="active" data-page="home"><span class="nav-icon">⌂</span><span class="nav-label">Ana Sayfa</span></button><button data-page="explore"><span class="nav-icon">✦</span><span class="nav-label">Keşfet</span></button><button data-page="map"><span class="nav-icon">⌖</span><span class="nav-label">Harita</span></button><button data-page="community"><span class="nav-icon">☷</span><span class="nav-label">Topluluk</span></button><button data-page="library"><span class="nav-icon">✦</span><span class="nav-label">Bilgi alanı</span></button><button data-page="favorites"><span class="nav-icon">★</span><span class="nav-label">Favoriler</span></button><button data-page="profile"><span class="nav-icon">◉</span><span class="nav-label">Profil</span></button><button data-page="settings"><span class="nav-icon">⚙</span><span class="nav-label">Ayarlar</span></button><button type="button" id="mobileMoreBtn" aria-expanded="false"><span class="nav-icon">•••</span><span class="nav-label">Daha</span></button></nav><div id="mobileMoreMenu" class="mobile-more-menu hidden"><button type="button" data-page="library">✦　Bilgi alanı</button><button type="button" data-page="favorites">★　Favoriler</button><button type="button" data-page="settings">⚙　Ayarlar</button></div><div class="notice">Bu sürüm topluluk ve bilgilendirme içindir; gerçek zamanlı navigasyon veya sürüş yönlendirmesi sunmaz.</div></aside>
+<main class="stack">
+<section id="home" class="page stack home-page v15-home">
+  <div class="v15-feed-head">
+    <div><div class="eyebrow">MOTO MAP COMMUNITY</div><h1>Akışın <span class="headline-accent">başlasın.</span></h1><p class="muted">Motor tutkunlarının dünyasından yeni paylaşımlar.</p></div>
+    <button class="btn primary" type="button" data-go="community">＋ Gönderi paylaş</button>
+  </div>
+  <section class="v15-stories panel" aria-label="Hikâyeler">
+    <div class="v15-section-title"><div><div class="eyebrow">TOPLULUKTAN</div><h2>Hikâyeler</h2></div><span class="muted">Topluluk</span></div>
+    <div class="v15-story-track">
+      <div class="v15-story"><div class="v15-story-ring v15-own"><span>＋</span></div><b>Hikâyen</b></div>
+      <div class="v15-story"><div class="v15-story-ring"><span>🏍️</span></div><b>Yol notları</b></div>
+      <div class="v15-story"><div class="v15-story-ring"><span>🌄</span></div><b>Rotalar</b></div>
+      <div class="v15-story"><div class="v15-story-ring"><span>🛠️</span></div><b>Garaj</b></div>
+      <div class="v15-story"><div class="v15-story-ring"><span>☕</span></div><b>Buluşmalar</b></div>
+    </div>
+    <p class="v15-story-note">Hikâye paylaşımı için altyapıyı bir sonraki aşamada etkinleştireceğiz.</p>
+  </section>
+  <div class="v15-feed-title"><div><div class="eyebrow">SENİN TOPLULUĞUN</div><h2>Son paylaşımlar</h2></div><button class="btn" type="button" data-go="community">Topluluğa git ↗</button></div>
+  <div id="homePosts" class="v15-home-posts"></div>
+</section>
+
+
+<section id="explore" class="page stack hidden">
+  <div><div class="eyebrow">MOTO MAP • KEŞFET</div><h1>Topluluğun favorileri.</h1><p class="muted">Motorcuların en çok beğendiği ve etkileşim aldığı paylaşımları keşfet.</p></div>
+  <div class="tile"><div class="row space"><div><div class="eyebrow">TRENDING</div><h2>Öne çıkan gönderiler</h2></div><button class="btn" id="refreshExplore">↻ Yenile</button></div><p class="muted">Sıralama beğeni ve yorum etkileşimine göre yapılır.</p></div>
+  <div id="explorePosts" class="stack"><p class="muted">Keşfet içerikleri yükleniyor...</p></div>
+  <div class="notice">Not: Popülerlik, mevcut gönderilerin beğeni ve yorum sayılarına göre hesaplanır. Yeni içerik geldikçe liste güncellenir.</div>
+</section>
+
+<section id="map" class="page stack hidden">
+  <div>
+    <div class="eyebrow">MOTO MAP KEŞİF</div>
+    <h1>Yakınındaki noktaları keşfet.</h1>
+    <p class="muted">Motosiklet servisleri, park alanları, kafeler ve mağazalar. Bu harita yer keşfi içindir; sürüş yönlendirmesi sunmaz.</p>
+  </div>
+  <div class="map-tools" id="mapFilters">
+    <button class="btn map-filter active" data-category="all">Tümü</button>
+    <button class="btn map-filter" data-category="service">🔧 Servis</button>
+    <button class="btn map-filter" data-category="parking">🅿️ Park</button>
+    <button class="btn map-filter" data-category="cafe">☕ Kafe</button>
+    <button class="btn map-filter" data-category="shop">🏪 Mağaza</button>
+  </div>
+  <div class="map-tools map-search-row">
+    <div class="map-search-wrap">
+      <input class="field" id="mapSearch" type="search" maxlength="180" autocomplete="off" placeholder="Şehir, ilçe veya adres ara...">
+      <div id="mapSearchResults" class="map-search-results hidden" role="listbox" aria-label="Konum arama sonuçları"></div>
+    </div>
+    <button class="btn primary" type="button" id="searchMapBtn">Ara</button>
+    <button class="btn" type="button" id="locateMeBtn">◎ Konumumu bul</button>
+  </div>
+  <p class="map-help" id="mapSearchStatus">Bir konum aratabilir veya konumunu yalnızca bu cihazda haritada gösterebilirsin.</p>
+  <div class="map-layout">
+    <div>
+      <div id="realMap" class="real-map" role="application" aria-label="MOTO MAP yer keşif haritası"></div>
+      <p class="map-help">Haritadaki bir noktaya dokunarak yeni yer önerisi için konum seçebilirsin. Harita verisi © OpenStreetMap katkıcıları.</p>
+    </div>
+    <div class="stack">
+      <div class="panel">
+        <h2>Yer öner</h2>
+        <p class="muted">Önerin yönetici tarafından incelenir. Onaylanmadan herkese açık haritada görünmez.</p>
+        <form id="placeForm">
+          <label for="placeName">Yer adı</label>
+          <input class="field" id="placeName" maxlength="100" required placeholder="Örn. Motosiklet servisi">
+          <label for="placeCategory">Kategori</label>
+          <select class="field" id="placeCategory" required>
+            <option value="service">Servis</option><option value="parking">Park alanı</option><option value="cafe">Kafe</option><option value="shop">Mağaza</option>
+          </select>
+          <label for="placeAddress">Adres</label>
+          <input class="field" id="placeAddress" maxlength="250" required placeholder="İlçe, mahalle veya açık adres">
+          <label for="placeDescription">Açıklama</label>
+          <textarea class="field" id="placeDescription" maxlength="700" placeholder="Bu yer hakkında kısa bilgi"></textarea>
+          <div class="notice" id="selectedCoords">Konum seçilmedi. Haritada bir noktaya dokun.</div>
+          <button class="btn primary" type="submit" id="submitPlace">Yer önerisini gönder</button>
+          <p class="status" id="placeStatus" aria-live="polite"></p>
+        </form>
+      </div>
+      <div class="panel">
+        <h2>Haritadaki yerler</h2>
+        <p class="muted" id="placeCount">Onaylanmış yerler yükleniyor...</p>
+        <div id="placeList"></div>
+      </div>
+    </div>
+  </div>
+</section>
+<section id="auth" class="page stack authbox hidden">
+  <div><div class="eyebrow">MOTO MAP HESABI</div><h1 id="authTitle">Tekrar hoş geldin.</h1><p class="muted" id="authSubtitle">Topluluğa devam etmek için kullanıcı adınla giriş yap.</p></div>
+  <div class="panel auth-panel">
+    <form id="loginForm" class="auth-form">
+      <h2>Giriş yap</h2>
+      <label for="loginUsername">Kullanıcı adı</label><input class="field" id="loginUsername" autocomplete="username" maxlength="35" placeholder="Kullanıcı adın" required>
+      <label for="loginPassword">Şifre</label><input class="field" id="loginPassword" type="password" autocomplete="current-password" required>
+      <button class="btn primary" type="submit" id="loginBtn">Giriş yap</button>
+      <p class="status" id="loginStatus" aria-live="polite"></p>
+      <p class="muted auth-switch">Hesabın yok mu? <button class="auth-link" type="button" id="showSignup">Kayıt ol</button></p>
+    </form>
+    <form id="signupForm" class="auth-form hidden">
+      <h2>Hesap oluştur</h2>
+      <label for="signupUsername">Kullanıcı adı</label><input class="field" id="signupUsername" autocomplete="username" maxlength="35" placeholder="moto_kullanici" required>
+      <label for="signupEmail">E-posta</label><input class="field" id="signupEmail" type="email" autocomplete="email" placeholder="ornek@mail.com" required>
+      <label for="signupPassword">Şifre</label><input class="field" id="signupPassword" type="password" minlength="6" autocomplete="new-password" required>
+      <label for="signupPasswordConfirm">Şifre tekrar</label><input class="field" id="signupPasswordConfirm" type="password" minlength="6" autocomplete="new-password" required>
+      <button class="btn primary" type="submit" id="signupBtn">Hesap oluştur</button>
+      <p class="status" id="signupStatus" aria-live="polite"></p>
+      <p class="muted auth-switch">Zaten hesabın var mı? <button class="auth-link" type="button" id="showLogin">Giriş yap</button></p>
+    </form>
+  </div>
+</section>
+<section id="community" class="page stack hidden"><div><div class="eyebrow">TOPLULUK</div><h1>Paylaşım alanı</h1><p class="muted">Gönderiler, beğeniler ve yorumlar ortak veritabanında saklanır.</p></div><div id="signedOutNotice" class="notice hidden">Gönderileri görmek ve paylaşmak için önce giriş yapmalısın. <button class="btn" id="goAuth">Giriş / Kayıt</button></div><div id="postPanel" class="panel hidden"><form id="postForm"><textarea class="field" id="postBody" placeholder="Ne paylaşmak istersin?" maxlength="2000"></textarea><label for="postPhotoFile">Fotoğraf ekle (isteğe bağlı)</label><input class="field" id="postPhotoFile" type="file" accept="image/jpeg,image/png,image/webp"><small class="muted">JPG, PNG veya WebP · En fazla 8 MB · Bir gönderide bir fotoğraf</small><div id="postPhotoPreview" class="muted"></div><div class="row space"><small class="muted">En fazla 2000 karakter.</small><button class="btn primary" id="publishPostBtn" type="submit">Paylaş</button></div><p class="status" id="postStatus" aria-live="polite"></p></form></div><div id="posts" class="stack"></div></section>
+<section id="library" class="page stack hidden"><div><div class="eyebrow">BİLGİ ALANI</div><h1>Motosiklet notları</h1><p class="muted">Genel bilgilendirme içerikleri.</p></div><div class="tile"><h3>🪖 Koruyucu ekipman</h3><p>Uygun standartlara sahip kask ve koruyucu ekipmanlar güvenlik açısından önemlidir. Üretici talimatlarını ve yerel mevzuatı kontrol et.</p></div><div class="tile"><h3>🧰 Bakım kayıtları</h3><p>Bakım işlemlerini ve servis tarihlerini kayıt altında tut. Teknik işlemler için yetkin servis desteği al.</p></div><div class="tile"><h3>🌦️ Hava ve yol farkındalığı</h3><p>Bu prototip canlı hava, trafik veya yol verisi sağlamaz.</p></div></section>
+<section id="placeDetail" class="page stack hidden">
+  <div class="row space">
+    <div><div class="eyebrow">YER DETAYI</div><h1 id="detailName">Yer bilgisi</h1><p class="muted" id="detailCategory"></p></div>
+    <button class="btn" id="detailBackBtn" type="button">← Haritaya dön</button>
+  </div>
+  <div class="panel stack">
+    <div class="tile"><div class="eyebrow">ADRES</div><p id="detailAddress" class="muted"></p></div>
+    <div class="tile"><div class="eyebrow">AÇIKLAMA</div><p id="detailDescription" class="muted"></p></div>
+    <div class="tile stack">
+      <div class="row space"><h2>Fotoğraflar</h2><span class="map-help">Yer galerisi</span></div>
+      <div id="placePhotoGallery" class="photo-gallery"><p class="muted">Fotoğraflar yükleniyor...</p></div>
+      <form id="placePhotoForm">
+        <label for="placePhotoFile">Fotoğraf ekle (JPG, PNG, WebP veya iPhone HEIC/HEIF)</label>
+        <input class="field" id="placePhotoFile" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" required>
+        <button class="btn" id="uploadPlacePhotoBtn" type="submit">Fotoğraf yükle</button>
+        <p class="status" id="placePhotoStatus" aria-live="polite">Fotoğraf eklemek için giriş yapmalısın.</p>
+      </form>
+    </div>
+    <div class="row">
+      <button class="btn primary" id="detailFavoriteBtn" type="button">☆ Favorilere ekle</button>
+      <button class="btn" id="detailMapBtn" type="button">Haritada göster</button>
+    </div>
+    <p class="map-help">Bu sayfa yer bilgisi sunar; canlı navigasyon veya sürüş yönlendirmesi sağlamaz.</p>
+  </div>
+</section>
+<section id="favorites" class="page stack hidden"><div><div class="eyebrow">KAYDETTİKLERİM</div><h1>Favori yerlerim</h1><p class="muted">Kaydettiğin servisleri, park alanlarını, kafeleri ve mağazaları burada bulabilirsin.</p></div><div class="panel"><p id="favoritesStatus" class="status">Favorilerin yükleniyor...</p><div id="favoritesList" class="stack"></div></div></section>
+<section id="notifications" class="page stack hidden"><div><div class="eyebrow">MOTO MAP • BİLDİRİMLER</div><h1>Bildirimlerin</h1><p class="muted">Takip, beğeni ve yorum hareketlerini burada görebilirsin.</p></div><div class="panel stack"><div class="row space"><span class="muted" id="notificationStatus">Bildirimler yükleniyor...</span><button class="btn" id="markAllRead" type="button">Tümünü okundu işaretle</button></div><div id="notificationList" class="stack"></div></div></section><section id="profile" class="page stack hidden profile-page">
+  <div class="profile-page-heading">
+    <div class="eyebrow">MOTO MAP • SÜRÜCÜ PROFİLİ</div>
+    <h1>Profilim</h1>
+    <p class="muted">Motosikletini, rotalarını ve paylaşımlarını tek yerde sergile.</p>
+  </div>
+
+  <div class="profile-shell" id="profilePanel">
+    <div class="profile-cover" aria-label="MOTO MAP profil kapak alanı">
+      <div class="profile-cover-copy">
+        <span>RIDE YOUR WAY</span>
+        <strong>MOTO <i>MAP</i></strong>
+        <small>THE MOTORCYCLE COMMUNITY</small>
+      </div>
+      <div class="profile-cover-road" aria-hidden="true"></div>
+      <div class="profile-cover-coordinate" aria-hidden="true">40°59' N&nbsp; 29°02' E</div>
+    </div>
+
+    <div class="profile-summary">
+      <div class="profile-avatar-wrap">
+        <img id="profileAvatarPreview" alt="Profil fotoğrafı" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect width='100' height='100' fill='%2319372a'/%3E%3Ctext x='50' y='62' text-anchor='middle' font-size='42' fill='white'%3EM%3C/text%3E%3C/svg%3E">
+        <span class="profile-avatar-mark" aria-hidden="true">●</span>
+      </div>
+
+      <div class="profile-main-info">
+        <div class="profile-heading-line">
+          <div class="profile-account">
+            <h2 id="profileNameDisplay">MOTO MAP üyesi</h2>
+            <p id="profileInfo" class="muted">Giriş yapılmadı.</p>
+          </div>
+          <div class="profile-actions">
+            <button class="btn primary hidden" id="openProfileEditBtn" type="button">✎&nbsp; Profili düzenle</button>
+            <button class="btn primary" id="profileAuth" type="button">Giriş / Kayıt</button>
+            <button class="btn profile-settings-btn" type="button" data-go="settings" aria-label="Profil ayarları" title="Ayarlar">⚙</button>
+          </div>
+        </div>
+        <p id="profileBioDisplay" class="profile-bio">Motosiklet, rota ve özgürlük.</p>
+        <div class="profile-tags">
+          <span id="profileBikeDisplay" class="profile-tag">Motosikletini ekle</span>
+          <span class="profile-tag">⌖&nbsp; Rota keşfet</span>
+          <span class="profile-tag">✦&nbsp; MOTO MAP</span>
+        </div>
+      </div>
+
+      <div class="profile-stats" aria-label="Profil istatistikleri">
+        <div><strong id="profilePostStat">0</strong><span>Gönderi</span></div>
+        <div><strong id="followerCount">0</strong><span>Takipçi</span></div>
+        <div><strong id="followingCount">0</strong><span>Takip edilen</span></div>
+      </div>
+    </div>
+
+    <form id="profileForm" class="profile-edit-form stack hidden">
+      <div class="profile-edit-heading">
+        <div><div class="eyebrow">KİŞİSELLEŞTİR</div><h2>Profili düzenle</h2></div>
+        <span class="muted">Bilgilerin profilinde görünür.</span>
+      </div>
+      <div class="profile-avatar-upload">
+        <div class="profile-avatar-upload-preview"><img id="profileAvatarEditPreview" alt="Seçilen profil fotoğrafı önizlemesi" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect width='100' height='100' fill='%2319372a'/%3E%3Ctext x='50' y='62' text-anchor='middle' font-size='42' fill='white'%3EM%3C/text%3E%3C/svg%3E"></div>
+        <div class="stack profile-avatar-upload-fields" style="gap:6px">
+          <label for="profileAvatar">Profil fotoğrafı</label>
+          <input class="field" id="profileAvatar" type="file" accept="image/jpeg,image/png,image/webp">
+          <small class="muted">JPG, PNG veya WebP · En fazla 5 MB</small>
+        </div>
+      </div>
+      <div class="profile-edit-fields">
+        <div class="profile-field"><label for="profileUsername">Kullanıcı adı</label><input class="field" id="profileUsername" maxlength="20" minlength="3" autocomplete="username" autocapitalize="none" spellcheck="false" required></div>
+        <div class="profile-field"><label for="profileBike">Motosikletim</label><input class="field" id="profileBike" maxlength="80" placeholder="Örn. Yamaha MT-07"></div>
+        <div class="profile-field profile-field-wide"><label for="profileBio">Hakkımda</label><textarea class="field" id="profileBio" maxlength="160" placeholder="Kendinden kısaca bahset..."></textarea></div>
+      </div>
+      <div class="profile-edit-footer"><p class="status" id="profileStatus" aria-live="polite"></p><button class="btn primary" id="saveProfileBtn" type="submit">Değişiklikleri kaydet</button></div>
+    </form>
+  </div>
+
+  <nav class="profile-tabs" aria-label="Profil bölümleri">
+    <a class="active" href="#profilePostsPanel">▦&nbsp; Gönderiler</a>
+    <a href="#profileMembersPanel">♧&nbsp; Topluluk</a>
+    <a href="#profileAboutPanel">ⓘ&nbsp; Hakkında</a>
+  </nav>
+
+  <div class="profile-panels">
+    <div class="panel profile-panel-block" id="profilePostsPanel">
+      <div class="profile-panel-heading"><div><div class="eyebrow">SÜRÜŞ GÜNLÜĞÜ</div><h2>Paylaşımlarım</h2></div><span class="profile-count" id="myPostCount">0 gönderi</span></div>
+      <div id="myProfilePosts" class="profile-post-grid"><p class="muted">Gönderilerin burada görünecek.</p></div>
+    </div>
+
+    <div class="profile-panel-lower">
+      <div class="panel profile-panel-block" id="profileMembersPanel">
+        <div class="profile-panel-heading"><div><div class="eyebrow">MOTO MAP TOPLULUĞU</div><h2>Üyeleri keşfet</h2></div><button class="btn" id="refreshMembers" type="button">↻ Yenile</button></div>
+        <p class="muted">Topluluğa katılan üyeleri keşfet ve profillerini görüntüle. Kullanıcı araması üst menüde.</p>
+        <div id="publicProfileView" class="tile stack hidden"></div>
+        <div id="memberList" class="profile-member-list"><p class="muted">Üyeler yükleniyor...</p></div>
+      </div>
+
+      <div class="panel profile-panel-block" id="profileAboutPanel">
+        <div class="eyebrow">SÜRÜCÜ BİLGİLERİ</div>
+        <h2>Hakkında</h2>
+        <div class="profile-about-item"><span class="profile-about-icon">⌁</span><div><small class="muted">Motosiklet</small><strong id="profileBikeAbout">Henüz motosiklet eklenmedi.</strong></div></div>
+        <div class="profile-about-item"><span class="profile-about-icon">◎</span><div><small class="muted">Topluluk</small><strong id="followStatus">Takip bilgileri</strong></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+<section id="settings" class="page stack hidden settings-page">
+  <div class="settings-heading">
+    <div><div class="eyebrow">MOTO MAP • KİŞİSEL ALAN</div><h1>Ayarlar</h1><p class="muted">Hesabını ve uygulama tercihlerini kolayca yönet.</p></div>
+  </div>
+  <div class="settings-layout">
+    <nav class="settings-menu" aria-label="Ayar kategorileri">
+      <a href="#settingsAppearance">Görünüm <span>›</span></a>
+      <a href="#settingsAccount">Hesap <span>›</span></a>
+      <a href="#settingsPrivacy">Gizlilik ve güvenlik <span>›</span></a>
+      <a href="#settingsNotifications">Bildirimler <span>›</span></a>
+      <a href="#settingsHelp">Yardım ve destek <span>›</span></a>
+    </nav>
+    <div class="settings-content">
+      <section class="panel settings-section" id="settingsAppearance">
+        <div class="settings-section-head"><div><div class="eyebrow">KİŞİSELLEŞTİR</div><h2>Görünüm</h2><p class="muted">MOTO MAP'in renk temasını seç.</p></div></div>
+        <div class="theme-choices">
+          <label class="theme-choice"><input type="radio" name="settingsThemeChoice" value="dark"><span class="theme-swatch theme-swatch-dark"></span><span><strong>Premium Black</strong><small>Koyu grafit ve orman yeşili</small></span></label>
+          <label class="theme-choice"><input type="radio" name="settingsThemeChoice" value="light"><span class="theme-swatch theme-swatch-light"></span><span><strong>White Mode</strong><small>Açık ve sade görünüm</small></span></label>
+        </div>
+        <select class="field settings-theme-select" id="settingsTheme" aria-label="Uygulama teması"><option value="dark">Premium Black</option><option value="light">White Mode</option></select>
+        <small class="muted" id="themeStatus" aria-live="polite">Tema tercihin bu cihazda saklanır.</small>
+      </section>
+      <section class="panel settings-section" id="settingsAccount">
+        <div class="eyebrow">OTURUM VE PROFİL</div><h2>Hesap</h2><p class="muted">Profil bilgilerini görüntüle ve oturumunu yönet.</p>
+        <div class="settings-action-row"><div><strong>Hesap durumu</strong><small id="settingsAccountStatus" class="muted">Hesap durumu yükleniyor...</small></div><button class="btn" type="button" data-go="profile">Profili görüntüle</button></div>
+        <button class="btn settings-logout" id="settingsLogoutBtn" type="button">Çıkış yap</button>
+      </section>
+      <section class="panel settings-section" id="settingsPrivacy">
+        <div class="eyebrow">KONTROLÜN SENDE</div><h2>Gizlilik ve güvenlik</h2><p class="muted">Profil bilgilerini düzenlemek ve hesabınla ilgili mevcut seçenekleri yönetmek için profil alanını kullan.</p>
+        <div class="settings-action-row"><div><strong>Profil bilgileri</strong><small class="muted">Kullanıcı adı, biyografi ve motosiklet bilgileri</small></div><button class="btn" type="button" data-go="profile">Profili düzenle</button></div>
+        <p class="settings-footnote">Gizlilik kontrolleri ve ek güvenlik seçenekleri henüz etkin değil; bu alan şu anda bilgi amaçlıdır.</p>
+      </section>
+      <section class="panel settings-section" id="settingsNotifications">
+        <div class="eyebrow">HABERDAR OL</div><h2>Bildirimler</h2><p class="muted">Beğeni, yorum ve takip bildirimlerini görüntüle.</p>
+        <div class="settings-action-row"><div><strong>Bildirim merkezi</strong><small class="muted">Son etkinliklerini kontrol et.</small></div><button class="btn" type="button" data-go="notifications">Bildirimleri aç</button></div>
+      </section>
+      <section class="panel settings-section" id="settingsHelp">
+        <div class="eyebrow">MOTO MAP</div><h2>Yardım ve destek</h2><p class="muted">MOTO MAP topluluk ve bilgilendirme amaçlı bir motosiklet platformudur. Gerçek zamanlı navigasyon veya sürüş yönlendirmesi sunmaz.</p>
+        <div class="settings-footnote">MOTO MAP · Topluluk prototipi</div>
+      </section>
+    </div>
+  </div>
+</section>
+</main></div><footer>MOTO MAP · Topluluk prototipi · Navigasyon hizmeti sunmaz.</footer>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
+<script>
+// Public browser configuration. Never put a service_role/secret key here.
+const SUPABASE_URL='https://nlgmapjlxdivdvunfivh.supabase.co';
+const SUPABASE_KEY='sb_publishable_JNwwJkMo823ImgvODhKElg_0Hp-Ku7_';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+let client=null, currentUser=null, currentProfile=null;
+function go(page){$$('.page').forEach(x=>x.classList.toggle('hidden',x.id!==page));if(page==='home'&&currentUser)loadPosts('#homePosts');$$('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===page));if(page==='community')loadPosts();if(page==='explore')loadExplore();if(page==='profile')renderProfile();if(page==='map')initMap();if(page==='favorites')loadFavorites();if(page==='notifications')loadNotifications();if(page==='settings')renderSettings();}
+$$('.nav button[data-page]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
+$('#notificationButton').addEventListener('click',()=>go('notifications'));
+$('#mobileMoreBtn').addEventListener('click',()=>{const menu=$('#mobileMoreMenu');const open=menu.classList.toggle('hidden')===false;$('#mobileMoreBtn').setAttribute('aria-expanded',String(open));});
+$('#mobileMoreMenu').querySelectorAll('button[data-page]').forEach(b=>b.addEventListener('click',()=>{$('#mobileMoreMenu').classList.add('hidden');$('#mobileMoreBtn').setAttribute('aria-expanded','false');go(b.dataset.page);}));
+document.addEventListener('click',e=>{if(!e.target.closest('#mobileMoreMenu')&&!e.target.closest('#mobileMoreBtn')){$('#mobileMoreMenu').classList.add('hidden');$('#mobileMoreBtn').setAttribute('aria-expanded','false');}});$('#refreshExplore').addEventListener('click',loadExplore);$('#refreshMembers').addEventListener('click',loadMembers);$$('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
+const settingsTheme=$('#settingsTheme');
+function applyTheme(value){const safe=value==='light'?'light':'dark';document.body.dataset.theme=safe;localStorage.setItem('moto-theme',safe);if(settingsTheme)settingsTheme.value=safe;$$('input[name=\"settingsThemeChoice\"]').forEach(input=>input.checked=input.value===safe);}
+applyTheme(localStorage.getItem('moto-theme')||'dark');
+settingsTheme.addEventListener('change',()=>{applyTheme(settingsTheme.value);$('#themeStatus').textContent='Tema tercihin kaydedildi.';});
+$$('input[name=\"settingsThemeChoice\"]').forEach(input=>input.addEventListener('change',()=>{applyTheme(input.value);$('#themeStatus').textContent='Tema tercihin kaydedildi.';}));
+function renderSettings(){applyTheme(localStorage.getItem('moto-theme')||'dark');$('#settingsAccountStatus').textContent=currentUser?'Oturum açık':'Oturum açılmamış';$('#settingsLogoutBtn').hidden=!currentUser;}
+function status(el,msg){$(el).textContent=msg}
+function showAuth(){setAuthMode('login');go('auth')}
+function updateAuthUI(){const logged=!!currentUser;$('#logoutBtn').hidden=!logged;$('#postPanel').classList.toggle('hidden',!logged);$('#signedOutNotice').classList.toggle('hidden',logged);$('#profileAuth').classList.toggle('hidden',logged);}
+async function getProfile(){if(!currentUser)return null;const {data,error}=await client.from('profiles').select('id,username,bio,motorcycle,avatar_url').eq('id',currentUser.id).maybeSingle();if(error)throw error;currentProfile=data;return data}
+
+function appendPostContent(card, rawContent){
+ const match=String(rawContent||'').match(/(?:^|\n)\[MM_IMAGE\](https:\/\/[^\s\]]+)\[\/MM_IMAGE\](?:\n|$)/);
+ const caption=String(rawContent||'').replace(/\n?\[MM_IMAGE\]https:\/\/[^\s\]]+\[\/MM_IMAGE\]\n?/,'').trim();
+ if(caption){const body=document.createElement('p');body.className='post-caption';body.textContent=caption;card.append(body);}
+ if(match){const img=document.createElement('img');img.className='post-media';img.loading='lazy';img.alt='MOTO MAP gönderi fotoğrafı';img.src=match[1];card.append(img);}
+}
+
+async function loadPosts(target='#posts'){const host=$(target);host.replaceChildren();if(!currentUser){const p=document.createElement('p');p.className='muted';p.textContent='Topluluğu görüntülemek için giriş yap.';host.append(p);return;}try{const {data:posts,error}=await client.from('posts').select('id,user_id,content,created_at').order('created_at',{ascending:false});if(error)throw error;if(!posts?.length){const p=document.createElement('p');p.className='muted';p.textContent='Henüz gönderi yok. İlk paylaşımı sen yapabilirsin.';host.append(p);return;}for(const post of posts){const [{data:likes,error:le},{data:comments,error:ce},{data:author,error:ae}]=await Promise.all([client.from('likes').select('id,user_id').eq('post_id',post.id),client.from('comments').select('id,user_id,content,created_at').eq('post_id',post.id).order('created_at'),client.from('profiles').select('username').eq('id',post.user_id).maybeSingle()]);if(le||ce||ae)throw le||ce||ae;const card=document.createElement('article');card.className='post';const name=document.createElement('span');name.className='post-author';name.textContent=author?.username||'MOTO MAP üyesi';appendPostContent(card,post.content);const small=document.createElement('small');small.textContent=new Date(post.created_at).toLocaleString('tr-TR');const actions=document.createElement('div');actions.className='post-actions';const like=document.createElement('button');like.className='btn';const mine=likes.some(x=>x.user_id===currentUser.id);like.textContent=`♥ ${mine?'Beğenildi':'Beğen'} (${likes.length})`;like.addEventListener('click',async()=>{like.disabled=true;try{if(mine){const {error}=await client.from('likes').delete().eq('post_id',post.id).eq('user_id',currentUser.id);if(error)throw error;}else{const {error}=await client.from('likes').insert({post_id:post.id,user_id:currentUser.id});if(error)throw error;}await loadPosts(target)}catch(e){alert('Beğeni kaydedilemedi: '+e.message)}finally{like.disabled=false}});actions.append(like);if(post.user_id===currentUser.id){const del=document.createElement('button');del.className='btn';del.textContent='Sil';del.addEventListener('click',async()=>{if(!confirm('Gönderi silinsin mi?'))return;const {error}=await client.from('posts').delete().eq('id',post.id);if(error)alert('Silinemedi: '+error.message);else loadPosts(target)});actions.append(del)}const list=document.createElement('div');list.className='comment-list';for(const c of comments){const item=document.createElement('div');item.className='comment';const who=document.createElement('strong');who.textContent=(c.user_id===currentUser.id?(currentProfile?.username||'Sen'):'Üye')+': ';const txt=document.createElement('span');txt.textContent=c.content;item.append(who,txt);list.append(item)}const form=document.createElement('form');form.className='comment-form';const input=document.createElement('input');input.className='field';input.placeholder='Yorum yaz...';input.maxLength=1000;input.required=true;const send=document.createElement('button');send.className='btn primary';send.textContent='Yorum yap';send.type='submit';form.append(input,send);form.addEventListener('submit',async e=>{e.preventDefault();send.disabled=true;const {error}=await client.from('comments').insert({post_id:post.id,user_id:currentUser.id,content:input.value.trim()});send.disabled=false;if(error)alert('Yorum kaydedilemedi: '+error.message);else loadPosts(target)});card.append(name,small,actions,list,form);host.append(card)}}catch(e){const p=document.createElement('p');p.className='notice';p.textContent='Gönderiler yüklenemedi: '+e.message+' — Supabase tablo izinlerini ve RLS politikalarını kontrol et.';host.append(p)}}
+
+
+async function loadExplore(){
+ const host=$('#explorePosts');host.replaceChildren();
+ const loading=document.createElement('p');loading.className='muted';loading.textContent='Popüler gönderiler getiriliyor...';host.append(loading);
+ try{
+  const {data:posts,error}=await client.from('posts').select('id,user_id,content,created_at').order('created_at',{ascending:false}).limit(60);
+  if(error)throw error;
+  if(!posts?.length){host.replaceChildren();const empty=document.createElement('div');empty.className='tile';empty.textContent='Henüz keşfedilecek gönderi yok. Topluluğun ilk paylaşımını yapabilirsin.';host.append(empty);return;}
+  const ranked=await Promise.all(posts.map(async post=>{
+   const [{data:likes,error:le},{data:comments,error:ce},{data:author,error:ae}]=await Promise.all([
+    client.from('likes').select('id,user_id').eq('post_id',post.id),
+    client.from('comments').select('id').eq('post_id',post.id),
+    client.from('profiles').select('username').eq('id',post.user_id).maybeSingle()
+   ]);
+   if(le||ce||ae)throw le||ce||ae;
+   return {...post,likes:likes||[],commentCount:(comments||[]).length,author:author?.username||'MOTO MAP üyesi',score:(likes||[]).length*2+(comments||[]).length};
+  }));
+  ranked.sort((a,b)=>b.score-a.score||new Date(b.created_at)-new Date(a.created_at));host.replaceChildren();
+  ranked.slice(0,20).forEach((post,index)=>{
+   const card=document.createElement('article');card.className='post';
+   const top=document.createElement('div');top.className='row space';
+   const author=document.createElement('span');author.className='post-author';author.textContent='◉ '+post.author;
+   const rank=document.createElement('small');rank.textContent=index<3?`✦ TOP ${index+1}`:`${index+1}. sırada`;
+   top.append(author,rank);
+   appendPostContent(card,post.content);
+   const meta=document.createElement('small');meta.textContent=`${new Date(post.created_at).toLocaleDateString('tr-TR')} · ♥ ${post.likes.length} beğeni · ${post.commentCount} yorum`;
+   const actions=document.createElement('div');actions.className='post-actions';
+   const like=document.createElement('button');like.className='btn';const mine=!!currentUser&&post.likes.some(x=>x.user_id===currentUser.id);like.textContent=`♥ ${mine?'Beğenildi':'Beğen'} (${post.likes.length})`;like.disabled=!currentUser;
+   like.title=currentUser?'Gönderiyi beğen':'Beğenmek için giriş yap';
+   like.addEventListener('click',async()=>{like.disabled=true;try{const {error}=mine?await client.from('likes').delete().eq('post_id',post.id).eq('user_id',currentUser.id):await client.from('likes').insert({post_id:post.id,user_id:currentUser.id});if(error)throw error;await loadExplore()}catch(e){alert('Beğeni kaydedilemedi: '+e.message)}finally{like.disabled=false}});
+   actions.append(like);card.append(top,meta,actions);host.append(card);
+  });
+ }catch(e){host.replaceChildren();const err=document.createElement('p');err.className='notice';err.textContent='Keşfet yüklenemedi: '+e.message+' — Supabase tablo izinlerini ve RLS politikalarını kontrol et.';host.append(err)}
+}
+
+
+let selectedPlaceForDetail=null;
+function openPlaceDetail(place){
+  selectedPlaceForDetail=place;
+  $('#detailName').textContent=place.name||'İsimsiz yer';
+  $('#detailCategory').textContent=categoryNames[place.category]||'Diğer';
+  $('#detailAddress').textContent=place.address||'Adres bilgisi yok.';
+  $('#detailDescription').textContent=place.description||'Bu yer için henüz açıklama eklenmemiş.';
+  $('#placePhotoFile').value='';status('#placePhotoStatus',currentUser?'Fotoğraf ekleyebilirsin.':'Fotoğraf eklemek için giriş yapmalısın.');loadPlacePhotos(place.id);
+  const saved=favoriteIds.has(place.id);
+  $('#detailFavoriteBtn').textContent=saved?'★ Favorilerimde':'☆ Favorilere ekle';
+  $('#detailFavoriteBtn').classList.toggle('saved',saved);
+  go('placeDetail');
+}
+
+async function loadPlacePhotos(placeId){
+  const gallery=$('#placePhotoGallery');if(!gallery)return;gallery.replaceChildren();
+  try{
+    const {data,error}=await client.from('place_photos').select('id,image_url,created_at').eq('place_id',placeId).order('created_at',{ascending:false});
+    if(error)throw error;
+    if(!data?.length){const empty=document.createElement('div');empty.className='photo-empty';empty.textContent='Henüz fotoğraf eklenmemiş.';gallery.append(empty);return;}
+    data.forEach(photo=>{
+      const img=document.createElement('img');img.src=photo.image_url;img.alt='MOTO MAP yer fotoğrafı';img.loading='lazy';
+      img.addEventListener('click',()=>window.open(photo.image_url,'_blank','noopener'));gallery.append(img);
+    });
+  }catch(error){
+    const empty=document.createElement('div');empty.className='photo-empty';empty.textContent='Fotoğraflar yüklenemedi. Fotoğraf tablosu ve erişim izinlerini kontrol et.';gallery.append(empty);
+    console.warn('Yer fotoğrafları yüklenemedi:',error.message);
+  }
+}
+async function convertPhotoForUpload(file){
+  const type=(file.type||'').toLowerCase();
+  const isHeic=type==='image/heic'||type==='image/heif'||/\\.(heic|heif)$/i.test(file.name);
+  if(!isHeic)return file;
+  if(typeof window.heic2any!=='function')throw new Error('iPhone HEIC dönüştürücüsü yüklenemedi. İnternet bağlantını kontrol edip tekrar dene.');
+  const converted=await window.heic2any({blob:file,toType:'image/jpeg',quality:0.86});
+  const blob=Array.isArray(converted)?converted[0]:converted;
+  return new File([blob],file.name.replace(/\\.(heic|heif)$/i,'.jpg'),{type:'image/jpeg',lastModified:Date.now()});
+}
+$('#placePhotoForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(!currentUser){status('#placePhotoStatus','Fotoğraf eklemek için önce giriş yapmalısın.');go('auth');return;}
+  if(!selectedPlaceForDetail){status('#placePhotoStatus','Önce bir yer seç.');return;}
+  const original=$('#placePhotoFile').files?.[0];
+  if(!original){status('#placePhotoStatus','Önce bir fotoğraf seç.');return;}
+  const accepted=['image/jpeg','image/png','image/webp','image/heic','image/heif'];
+  const extensionOk=/\\.(jpe?g|png|webp|heic|heif)$/i.test(original.name);
+  if(!accepted.includes((original.type||'').toLowerCase())&&!extensionOk){status('#placePhotoStatus','JPG, PNG, WebP veya iPhone HEIC/HEIF fotoğrafı seç.');return;}
+  if(original.size>15*1024*1024){status('#placePhotoStatus','Fotoğrafın ilk hâli en fazla 15 MB olabilir.');return;}
+  const button=$('#uploadPlacePhotoBtn');button.disabled=true;status('#placePhotoStatus','Fotoğraf hazırlanıyor...');
+  try{
+    const file=await convertPhotoForUpload(original);
+    if(file.size>5*1024*1024)throw new Error('Dönüştürülmüş fotoğraf 5 MB sınırını aşıyor. Daha küçük bir fotoğraf seç.');
+    const path=`${currentUser.id}/${selectedPlaceForDetail.id}/${crypto.randomUUID()}.${file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg'}`;
+    status('#placePhotoStatus','Fotoğraf yükleniyor...');
+    const {error:uploadError}=await client.storage.from('place-photos').upload(path,file,{contentType:file.type,upsert:false});
+    if(uploadError)throw uploadError;
+    const {data:urlData}=client.storage.from('place-photos').getPublicUrl(path);
+    const {error:insertError}=await client.from('place_photos').insert({place_id:selectedPlaceForDetail.id,uploaded_by:currentUser.id,image_url:urlData.publicUrl});
+    if(insertError)throw insertError;
+    $('#placePhotoFile').value='';status('#placePhotoStatus','Fotoğraf eklendi.');await loadPlacePhotos(selectedPlaceForDetail.id);
+  }catch(error){status('#placePhotoStatus','Fotoğraf yüklenemedi: '+error.message);}
+  finally{button.disabled=false;}
+});
+
+$('#detailBackBtn').addEventListener('click',()=>go('map'));
+$('#detailMapBtn').addEventListener('click',()=>{
+  if(!selectedPlaceForDetail)return;
+  const place=selectedPlaceForDetail;go('map');
+  setTimeout(()=>{if(motoMap){motoMap.setView([place.latitude,place.longitude],15);}},250);
+});
+$('#detailFavoriteBtn').addEventListener('click',async()=>{
+  if(!selectedPlaceForDetail)return;
+  await toggleFavorite(selectedPlaceForDetail,$('#detailFavoriteBtn'));
+});
+
+let favoriteIds=new Set();
+async function loadFavoriteIds(){
+  favoriteIds=new Set();
+  if(!client||!currentUser)return;
+  const {data,error}=await client.from('favorites').select('place_id').eq('user_id',currentUser.id);
+  if(error)throw error;
+  (data||[]).forEach(row=>favoriteIds.add(row.place_id));
+}
+async function toggleFavorite(place,button){
+  if(!currentUser){alert('Favori eklemek için önce giriş yapmalısın.');go('auth');return;}
+  button.disabled=true;
+  try{
+    if(favoriteIds.has(place.id)){
+      const {error}=await client.from('favorites').delete().eq('user_id',currentUser.id).eq('place_id',place.id);
+      if(error)throw error;
+      favoriteIds.delete(place.id);
+    }else{
+      const {error}=await client.from('favorites').insert({user_id:currentUser.id,place_id:place.id});
+      if(error)throw error;
+      favoriteIds.add(place.id);
+    }
+    button.textContent=favoriteIds.has(place.id)?'★ Favorilerimde':'☆ Favorilere ekle';
+    button.classList.toggle('saved',favoriteIds.has(place.id));
+    if($('#favorites').classList.contains('hidden')===false)loadFavorites();
+  }catch(error){alert('Favori işlemi yapılamadı: '+error.message);}
+  finally{button.disabled=false;}
+}
+function makeFavoriteButton(place){
+  const button=document.createElement('button');button.type='button';button.className='btn favorite-btn';
+  const saved=favoriteIds.has(place.id);button.textContent=saved?'★ Favorilerimde':'☆ Favorilere ekle';
+  button.classList.toggle('saved',saved);button.addEventListener('click',()=>toggleFavorite(place,button));return button;
+}
+async function loadFavorites(){
+  const host=$('#favoritesList');host.replaceChildren();
+  if(!currentUser){status('#favoritesStatus','Favorilerini görmek için giriş yapmalısın.');return;}
+  status('#favoritesStatus','Favorilerin yükleniyor...');
+  try{
+    const {data,error}=await client.from('favorites').select('place_id,places(id,name,category,address,description,latitude,longitude)').eq('user_id',currentUser.id);
+    if(error)throw error;
+    const places=(data||[]).map(row=>row.places).filter(Boolean);
+    if(!places.length){status('#favoritesStatus','Henüz favori yerin yok. Haritadan beğendiğin yerleri kaydedebilirsin.');return;}
+    status('#favoritesStatus',`${places.length} favori yerin var.`);
+    places.forEach(place=>{
+      const card=document.createElement('div');card.className='place-card';
+      const title=document.createElement('strong');title.textContent=place.name;
+      const meta=document.createElement('p');meta.textContent=`${categoryNames[place.category]||place.category} · ${place.address}`;
+      const row=document.createElement('div');row.className='row';
+      const show=document.createElement('button');show.className='btn';show.type='button';show.textContent='Haritada göster';
+      show.addEventListener('click',()=>{go('map');setTimeout(()=>{if(motoMap){motoMap.setView([place.latitude,place.longitude],15);}},250);});
+      const details=document.createElement('button');details.className='btn';details.type='button';details.textContent='Detaylar';details.addEventListener('click',()=>openPlaceDetail(place));row.append(show,details,makeFavoriteButton(place));card.append(title,meta,row);host.append(card);
+    });
+  }catch(error){status('#favoritesStatus','Favoriler yüklenemedi: '+error.message+' — Supabase favorites tablosunu ve RLS politikalarını kontrol et.');}
+}
+
+let motoMap=null, placeLayer=null, pickedPoint=null, activeCategory='all', mapReady=false, approvedPlaces=[];
+const categoryNames={service:'Servis',parking:'Park alanı',cafe:'Kafe',shop:'Mağaza'};
+function initMap(){
+  if(!window.L){$('#placeCount').textContent='Harita kütüphanesi yüklenemedi. İnternet bağlantını kontrol et.';return;}
+  if(!motoMap){
+    motoMap=L.map('realMap').setView([41.0082,28.9784],11);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap katkıcıları'}).addTo(motoMap);
+    placeLayer=L.layerGroup().addTo(motoMap);
+    motoMap.on('click',e=>{pickedPoint=e.latlng;$('#selectedCoords').textContent=`Seçilen konum: ${e.latlng.lat.toFixed(5)}, ${e.latlng.lng.toFixed(5)}`;if(window.pickMarker)motoMap.removeLayer(window.pickMarker);window.pickMarker=L.marker(e.latlng).addTo(motoMap).bindPopup('Öneri konumu').openPopup();});
+    mapReady=true;
+  }
+  setTimeout(()=>motoMap.invalidateSize(),100);
+  loadApprovedPlaces();
+}
+async function loadApprovedPlaces(){
+  if(!client)return;
+  try{await loadFavoriteIds();}catch(error){console.warn('Favoriler okunamadı:',error.message);}
+  $('#placeCount').textContent='Yerler yükleniyor...';
+  try{
+    const {data,error}=await client.from('places').select('id,name,category,address,description,latitude,longitude').eq('status','approved').order('name');
+    if(error)throw error;
+    approvedPlaces=data||[];renderPlaces();
+  }catch(e){$('#placeCount').textContent='Yerler yüklenemedi: '+e.message;}
+}
+function renderPlaces(){
+  if(!placeLayer)return;placeLayer.clearLayers();
+  const visible=approvedPlaces.filter(p=>activeCategory==='all'||p.category===activeCategory);
+  visible.forEach(p=>{
+    const marker=L.marker([p.latitude,p.longitude]).addTo(placeLayer);
+    const title=document.createElement('strong');title.textContent=p.name;
+    const address=document.createElement('div');address.textContent=p.address;
+    const category=document.createElement('small');category.textContent=categoryNames[p.category]||'Diğer';
+    const popup=document.createElement('div');popup.append(title,document.createElement('br'),category,document.createElement('br'),address);
+    const detailButton=document.createElement('button');detailButton.type='button';detailButton.className='btn';detailButton.textContent='Detayları gör';detailButton.addEventListener('click',()=>openPlaceDetail(p));popup.append(document.createElement('br'),detailButton);marker.bindPopup(popup);
+  });
+  $('#placeCount').textContent=`${visible.length} onaylanmış yer gösteriliyor.`;
+  const list=$('#placeList');list.replaceChildren();
+  if(!visible.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='Bu kategoride henüz onaylanmış yer yok.';list.append(empty);}
+  visible.slice(0,12).forEach(p=>{const card=document.createElement('div');card.className='place-card';const h=document.createElement('strong');h.textContent=p.name;const meta=document.createElement('p');meta.textContent=(categoryNames[p.category]||'Yer')+' · '+p.address;const button=document.createElement('button');button.className='btn';button.textContent='Haritada göster';button.addEventListener('click',()=>{motoMap.setView([p.latitude,p.longitude],15);});const details=document.createElement('button');details.className='btn';details.type='button';details.textContent='Detayları gör';details.addEventListener('click',()=>openPlaceDetail(p));card.append(h,meta,details,button,makeFavoriteButton(p));list.append(card);});
+}
+
+let searchMarker=null, userMarker=null, searchTimer=null, searchResults=[];
+function closeMapSearch(){const box=$('#mapSearchResults');box.classList.add('hidden');box.replaceChildren();}
+function showMapSearchResults(items){
+  const box=$('#mapSearchResults');box.replaceChildren();searchResults=items||[];
+  if(!searchResults.length){const empty=document.createElement('div');empty.className='map-help';empty.style.padding='12px';empty.textContent='Konum bulunamadı. Daha açık bir adres deneyebilirsin.';box.append(empty);}
+  searchResults.forEach((item,index)=>{
+    const button=document.createElement('button');button.type='button';button.setAttribute('role','option');
+    button.textContent=item.display_name;button.addEventListener('click',()=>selectMapSearchResult(index));box.append(button);
+  });
+  box.classList.remove('hidden');
+}
+function selectMapSearchResult(index){
+  const item=searchResults[index];if(!item||!motoMap)return;
+  const lat=Number(item.lat),lon=Number(item.lon);if(!Number.isFinite(lat)||!Number.isFinite(lon))return;
+  motoMap.setView([lat,lon],15);
+  if(searchMarker)motoMap.removeLayer(searchMarker);
+  searchMarker=L.marker([lat,lon]).addTo(motoMap).bindPopup(item.display_name).openPopup();
+  $('#mapSearch').value=item.display_name;$('#mapSearchStatus').textContent='Aranan konum haritada işaretlendi.';closeMapSearch();
+}
+async function searchMapPlaces(){
+  const query=$('#mapSearch').value.trim();if(query.length<2){$('#mapSearchStatus').textContent='Aramak için en az 2 karakter yaz.';return;}
+  $('#mapSearchStatus').textContent='Konumlar aranıyor...';closeMapSearch();
+  try{
+    const url='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&accept-language=tr&q='+encodeURIComponent(query);
+    const response=await fetch(url,{headers:{'Accept':'application/json'}});
+    if(!response.ok)throw new Error('Arama servisine şu anda ulaşılamıyor.');
+    const items=await response.json();showMapSearchResults(items);
+    $('#mapSearchStatus').textContent=items.length?'Bir sonucu seçerek haritada açabilirsin.':'Bu aramayla eşleşen konum bulunamadı.';
+  }catch(error){$('#mapSearchStatus').textContent='Arama yapılamadı. Biraz sonra tekrar dene.';}
+}
+$('#searchMapBtn').addEventListener('click',searchMapPlaces);
+$('#mapSearch').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();searchMapPlaces();}if(e.key==='Escape')closeMapSearch();});
+$('#mapSearch').addEventListener('input',()=>{
+  clearTimeout(searchTimer);const value=$('#mapSearch').value.trim();
+  if(value.length<3){closeMapSearch();return;}
+  searchTimer=setTimeout(searchMapPlaces,900);
+});
+document.addEventListener('click',e=>{if(!e.target.closest('.map-search-wrap'))closeMapSearch();});
+$('#locateMeBtn').addEventListener('click',()=>{
+  if(!navigator.geolocation){$('#mapSearchStatus').textContent='Bu tarayıcı konum özelliğini desteklemiyor.';return;}
+  if(!motoMap){$('#mapSearchStatus').textContent='Önce Harita sekmesini aç.';return;}
+  $('#locateMeBtn').disabled=true;$('#mapSearchStatus').textContent='Konum izni bekleniyor...';
+  navigator.geolocation.getCurrentPosition(position=>{
+    const lat=position.coords.latitude,lon=position.coords.longitude;
+    motoMap.setView([lat,lon],15);
+    if(userMarker)motoMap.removeLayer(userMarker);
+    userMarker=L.circleMarker([lat,lon],{radius:9,color:'#fff',weight:3,fillColor:'#168bff',fillOpacity:1}).addTo(motoMap).bindPopup('Mevcut konumun (yalnızca bu cihazda)').openPopup();
+    $('#mapSearchStatus').textContent='Konumun yalnızca bu oturumda haritada gösteriliyor; kaydedilmiyor veya paylaşılmıyor.';
+    $('#locateMeBtn').disabled=false;
+  },error=>{
+    const messages={1:'Konum izni verilmedi. Tarayıcı ayarlarından izin verebilirsin.',2:'Konum bilgisi alınamadı.',3:'Konum isteği zaman aşımına uğradı.'};
+    $('#mapSearchStatus').textContent=messages[error.code]||'Konum alınamadı.';$('#locateMeBtn').disabled=false;
+  },{enableHighAccuracy:false,timeout:12000,maximumAge:60000});
+});
+
+$$('.map-filter').forEach(b=>b.addEventListener('click',()=>{$$('.map-filter').forEach(x=>x.classList.remove('active'));b.classList.add('active');activeCategory=b.dataset.category;renderPlaces();}));
+$('#placeForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(!currentUser){status('#placeStatus','Yer önermek için önce giriş yapmalısın.');return;}
+  if(!pickedPoint){status('#placeStatus','Önce haritada önerdiğin yerin konumuna dokun.');return;}
+  const payload={submitted_by:currentUser.id,name:$('#placeName').value.trim(),category:$('#placeCategory').value,address:$('#placeAddress').value.trim(),description:$('#placeDescription').value.trim(),latitude:pickedPoint.lat,longitude:pickedPoint.lng,status:'pending'};
+  const button=$('#submitPlace');button.disabled=true;status('#placeStatus','Önerin gönderiliyor...');
+  try{
+    const {error}=await client.from('places').insert(payload);if(error)throw error;
+    $('#placeForm').reset();pickedPoint=null;if(window.pickMarker){motoMap.removeLayer(window.pickMarker);window.pickMarker=null;}
+    $('#selectedCoords').textContent='Konum seçilmedi. Haritada bir noktaya dokun.';
+    status('#placeStatus','Önerin alındı! Yönetici onayından sonra haritada yayınlanacak.');
+  }catch(err){status('#placeStatus','Öneri gönderilemedi: '+err.message);}
+  finally{button.disabled=false;}
+});
+
+function setAuthMode(mode){const login=mode==='login';$('#loginForm').classList.toggle('hidden',!login);$('#signupForm').classList.toggle('hidden',login);$('#authTitle').textContent=login?'Tekrar hoş geldin.':'MOTO MAP’e katıl.';$('#authSubtitle').textContent=login?'Topluluğa devam etmek için kullanıcı adınla giriş yap.':'Yeni hesabını oluştur ve MOTO MAP topluluğuna katıl.';}
+$('#showSignup').addEventListener('click',()=>setAuthMode('signup'));$('#showLogin').addEventListener('click',()=>setAuthMode('login'));
+$('#loginForm').addEventListener('submit',async e=>{e.preventDefault();const button=$('#loginBtn'),username=$('#loginUsername').value.trim(),password=$('#loginPassword').value;button.disabled=true;status('#loginStatus','Giriş yapılıyor...');try{const {data,error}=await client.functions.invoke('username-login',{body:{username,password}});if(error)throw error;if(!data?.access_token||!data?.refresh_token)throw new Error('Giriş yanıtı alınamadı.');const {data:sessionData,error:sessionError}=await client.auth.setSession({access_token:data.access_token,refresh_token:data.refresh_token});if(sessionError)throw sessionError;currentUser=sessionData.user;await getProfile();updateAuthUI();status('#loginStatus','Giriş başarılı.');go('community')}catch(err){status('#loginStatus','Giriş yapılamadı. Kullanıcı adı veya şifreni kontrol et.');console.error('Kullanıcı adıyla giriş hatası:',err)}finally{button.disabled=false}});
+$('#signupForm').addEventListener('submit',async e=>{e.preventDefault();const button=$('#signupBtn'),username=$('#signupUsername').value.trim(),email=$('#signupEmail').value.trim(),password=$('#signupPassword').value,confirmPassword=$('#signupPasswordConfirm').value;button.disabled=true;status('#signupStatus','Hesap oluşturuluyor...');try{if(!/^[A-Za-z0-9_]{3,20}$/.test(username))throw new Error('Kullanıcı adı 3-20 karakter olmalı; yalnızca harf, rakam ve alt çizgi (_) kullanabilirsin.');if(password.length<6)throw new Error('Şifre en az 6 karakter olmalı.');if(password!==confirmPassword)throw new Error('Şifreler eşleşmiyor.');const {data,error}=await client.auth.signUp({email,password,options:{data:{username}}});if(error)throw error;if(data.user){const {error:profileError}=await client.from('profiles').update({username}).eq('id',data.user.id);if(profileError)throw profileError;}if(data.session){currentUser=data.user;await getProfile();updateAuthUI();status('#signupStatus','Hesap oluşturuldu.');go('community')}else status('#signupStatus','Kayıt alındı. E-posta doğrulaması açıksa gelen bağlantıyı onayladıktan sonra kullanıcı adınla giriş yapabilirsin.')}catch(err){status('#signupStatus','Kayıt yapılamadı: '+err.message)}finally{button.disabled=false}});
+$('#postPhotoFile').addEventListener('change',()=>{
+ const file=$('#postPhotoFile').files?.[0],host=$('#postPhotoPreview');host.replaceChildren();
+ if(!file)return;
+ if(!['image/jpeg','image/png','image/webp'].includes(file.type)){status('#postStatus','Lütfen JPG, PNG veya WebP fotoğraf seç.');$('#postPhotoFile').value='';return;}
+ if(file.size>8*1024*1024){status('#postStatus','Fotoğraf 8 MB sınırını aşamaz.');$('#postPhotoFile').value='';return;}
+ const preview=document.createElement('img');preview.alt='Seçilen fotoğraf önizlemesi';preview.src=URL.createObjectURL(file);host.append(preview);
+});
+$('#postForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ if(!currentUser){status('#postStatus','Paylaşım yapmak için giriş yapmalısın.');return;}
+ const button=$('#publishPostBtn'),file=$('#postPhotoFile').files?.[0],caption=$('#postBody').value.trim();
+ if(!caption&&!file){status('#postStatus','Bir açıklama yaz veya fotoğraf ekle.');return;}
+ button.disabled=true;status('#postStatus','Gönderi hazırlanıyor...');
+ try{
+  let content=caption;
+  if(file){
+   if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>8*1024*1024)throw new Error('Fotoğraf JPG, PNG veya WebP olmalı ve 8 MB sınırını aşmamalı.');
+   const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
+   const path=`posts/${currentUser.id}/${Date.now()}.${ext}`;
+   const {error:uploadError}=await client.storage.from('place-photos').upload(path,file,{contentType:file.type,upsert:false});
+   if(uploadError)throw uploadError;
+   const {data:urlData}=client.storage.from('place-photos').getPublicUrl(path);
+   content+=(content?'\n\n':'')+'[MM_IMAGE]'+urlData.publicUrl+'[/MM_IMAGE]';
+  }
+  const {error}=await client.from('posts').insert({user_id:currentUser.id,content});
+  if(error)throw error;
+  $('#postBody').value='';$('#postPhotoFile').value='';$('#postPhotoPreview').replaceChildren();
+  status('#postStatus','Paylaşıldı!');await loadPosts();await loadExplore();
+ }catch(err){status('#postStatus','Paylaşılamadı: '+err.message);}
+ finally{button.disabled=false;}
+});
+async function logoutFromSettings(){if(!client||!currentUser)return;await client.auth.signOut();currentUser=null;currentProfile=null;updateAuthUI();renderSettings();go('home');}
+$('#logoutBtn').addEventListener('click',logoutFromSettings);
+$('#settingsLogoutBtn').addEventListener('click',logoutFromSettings);$('#goAuth').addEventListener('click',showAuth);$('#profileAuth').addEventListener('click',showAuth);
+async function loadFollowStats(){
+ if(!currentUser)return;
+ const [{count:followers,error:fe},{count:following,error:ge}]=await Promise.all([
+  client.from('follows').select('*',{count:'exact',head:true}).eq('following_id',currentUser.id),
+  client.from('follows').select('*',{count:'exact',head:true}).eq('follower_id',currentUser.id)
+ ]);
+ if(fe||ge)throw fe||ge;
+ $('#followerCount').textContent=String(followers||0);$('#followingCount').textContent=String(following||0);
+}
+
+let allMembers = [];
+let membersLoaded = false;
+let followedMemberIds = new Set();
+
+function renderMemberCards(){
+ const host=$('#memberList');host.replaceChildren();
+ const members=allMembers;
+ if(!members.length){host.textContent=query?'Bu aramayla eşleşen kullanıcı bulunamadı.':'Şimdilik başka üye bulunmuyor.';return;}
+ members.forEach(member=>{
+  const card=document.createElement('div');card.className='tile';
+  const top=document.createElement('div');top.className='row space';top.style.flexWrap='wrap';
+  const info=document.createElement('button');info.type='button';info.className='btn';info.style.display='flex';info.style.alignItems='center';info.style.gap='10px';info.style.textAlign='left';info.style.flex='1';
+  const avatar=document.createElement('img');avatar.src=member.avatar_url||'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" rx="32" fill="#19372a"/><text x="32" y="42" text-anchor="middle" font-size="28" fill="white">M</text></svg>');avatar.alt='';avatar.style.cssText='width:42px;height:42px;border-radius:50%;object-fit:cover';
+  const details=document.createElement('span');details.className='stack';details.style.gap='3px';
+  const name=document.createElement('strong');name.textContent='@'+(member.username||'uye');
+  const bike=document.createElement('small');bike.className='muted';bike.textContent=member.motorcycle||'Motosiklet bilgisi eklenmemiş';
+  details.append(name,bike);info.append(avatar,details);info.addEventListener('click',()=>openPublicProfile(member.id)); 
+  const btn=document.createElement('button');btn.className='btn '+(followedMemberIds.has(member.id)?'':'primary');btn.textContent=followedMemberIds.has(member.id)?'Takip ediliyor':'Takip et';
+  btn.addEventListener('click',async()=>{
+   btn.disabled=true;
+   try{
+    if(followedMemberIds.has(member.id)){
+     const {error}=await client.from('follows').delete().eq('follower_id',currentUser.id).eq('following_id',member.id);if(error)throw error;followedMemberIds.delete(member.id);
+    }else{
+     const {error}=await client.from('follows').insert({follower_id:currentUser.id,following_id:member.id});if(error)throw error;followedMemberIds.add(member.id);
+    }
+    renderMemberCards();await loadFollowStats();
+   }catch(err){alert('Takip işlemi yapılamadı: '+err.message);btn.disabled=false}
+  });
+  top.append(info,btn);card.append(top);host.append(card);
+ });
+}
+
+async function loadMembers(){
+ const host=$('#memberList');if(!host)return;host.replaceChildren();
+ if(!currentUser){host.textContent='Üyeleri görmek için giriş yap.';return;}
+ const loading=document.createElement('p');loading.className='muted';loading.textContent='Üyeler yükleniyor...';host.append(loading);
+ try{
+  const [{data:members,error:me},{data:links,error:le}]=await Promise.all([
+   client.from('profiles').select('id,username,bio,motorcycle,avatar_url').neq('id',currentUser.id).order('username').limit(200),
+   client.from('follows').select('following_id').eq('follower_id',currentUser.id)
+  ]);
+  if(me||le)throw me||le;
+  allMembers=members||[];membersLoaded=true;followedMemberIds=new Set((links||[]).map(x=>x.following_id));renderMemberCards();
+ }catch(err){host.replaceChildren();const msg=document.createElement('p');msg.className='notice';msg.textContent='Üyeler yüklenemedi: '+err.message+' — profiles/follows izinlerini kontrol et.';host.append(msg)}
+}
+
+async function openPublicProfile(userId){
+ const view=$('#publicProfileView');view.classList.remove('hidden');view.replaceChildren();
+ const back=document.createElement('button');back.className='btn';back.type='button';back.textContent='← Üye listesine dön';back.addEventListener('click',()=>view.classList.add('hidden'));view.append(back);
+ const loading=document.createElement('p');loading.className='muted';loading.textContent='Profil yükleniyor...';view.append(loading);
+ try{
+  const [{data:profile,error:pe},{data:posts,error:po},{count:followers,error:fe},{count:following,error:ge},{data:link,error:le}]=await Promise.all([
+   client.from('profiles').select('id,username,bio,motorcycle,avatar_url').eq('id',userId).maybeSingle(),
+   client.from('posts').select('id,content,created_at').eq('user_id',userId).order('created_at',{ascending:false}).limit(100),
+   client.from('follows').select('*',{count:'exact',head:true}).eq('following_id',userId),
+   client.from('follows').select('*',{count:'exact',head:true}).eq('follower_id',userId),
+   client.from('follows').select('follower_id').eq('follower_id',currentUser.id).eq('following_id',userId).maybeSingle()
+  ]);
+  if(pe||po||fe||ge||le)throw pe||po||fe||ge||le;
+  view.replaceChildren(back);
+  if(!profile){const msg=document.createElement('p');msg.textContent='Bu profil bulunamadı.';view.append(msg);return;}
+  const header=document.createElement('div');header.className='row';header.style.alignItems='center';header.style.gap='14px';
+  const avatar=document.createElement('img');avatar.src=profile.avatar_url||'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100" height="100" rx="50" fill="#19372a"/><text x="50" y="64" text-anchor="middle" font-size="42" fill="white">M</text></svg>');avatar.alt='Profil fotoğrafı';avatar.style.cssText='width:76px;height:76px;border-radius:50%;object-fit:cover';
+  const identity=document.createElement('div');identity.className='stack';identity.style.gap='4px';
+  const title=document.createElement('h2');title.textContent='@'+(profile.username||'MOTO MAP üyes');title.style.margin='0';
+  const bike=document.createElement('span');bike.className='muted';bike.textContent=profile.motorcycle||'Motosiklet bilgisi eklenmemiş';identity.append(title,bike);header.append(avatar,identity);view.append(header);
+  const bio=document.createElement('p');bio.textContent=profile.bio||'Bu kullanıcı henüz kendisi hakkında bilgi eklemedi.';view.append(bio);
+  const stats=document.createElement('div');stats.className='row';stats.style.gap='22px';
+  const postStat=document.createElement('strong');postStat.textContent=`${posts?.length||0} gönderi`;
+  const followerStat=document.createElement('strong');followerStat.textContent=`${followers||0} takipçi`;
+  const followingStat=document.createElement('strong');followingStat.textContent=`${following||0} takip edilen`;
+  stats.append(postStat,followerStat,followingStat);view.append(stats);
+  const followBtn=document.createElement('button');followBtn.className='btn primary';let isFollowing=!!link;followBtn.textContent=isFollowing?'Takip ediliyor':'Takip et';view.append(followBtn);
+  followBtn.addEventListener('click',async()=>{
+   followBtn.disabled=true;
+   try{
+    if(isFollowing){const {error}=await client.from('follows').delete().eq('follower_id',currentUser.id).eq('following_id',userId);if(error)throw error;isFollowing=false;followBtn.textContent='Takip et';followBtn.classList.add('primary');}
+    else{const {error}=await client.from('follows').insert({follower_id:currentUser.id,following_id:userId});if(error)throw error;isFollowing=true;followBtn.textContent='Takip ediliyor';followBtn.classList.remove('primary');}
+    await loadFollowStats();await loadMembers();
+   }catch(err){alert('Takip işlemi yapılamadı: '+err.message)}
+   finally{followBtn.disabled=false}
+  });
+  const heading=document.createElement('h3');heading.textContent='Paylaşımlar';view.append(heading);
+  if(!posts?.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='Henüz gönderi paylaşılmamış.';view.append(empty);}
+  else posts.forEach(post=>{const card=document.createElement('article');card.className='post';appendPostContent(card,post.content);const date=document.createElement('small');date.className='muted';date.textContent=new Date(post.created_at).toLocaleString('tr-TR');card.append(date);view.append(card)});
+ }catch(err){view.replaceChildren(back);const msg=document.createElement('p');msg.className='notice';msg.textContent='Profil açılamadı: '+err.message;view.append(msg)}
+}
+function renderGlobalSearch(){
+ const input=$('#memberSearch'), results=$('#globalSearchResults');if(!input||!results)return;
+ const query=input.value.trim().toLocaleLowerCase('tr-TR');results.replaceChildren();
+ if(!query){results.classList.add('hidden');return;}
+ if(!currentUser){const note=document.createElement('div');note.className='global-search-empty';note.textContent='Kullanıcı aramak için giriş yap.';results.append(note);results.classList.remove('hidden');return;}
+ if(!membersLoaded){loadMembers().then(renderGlobalSearch);const note=document.createElement('div');note.className='global-search-empty';note.textContent='Üyeler aranıyor...';results.append(note);results.classList.remove('hidden');return;}
+ const matches=allMembers.filter(m=>(m.username||'').toLocaleLowerCase('tr-TR').includes(query)).slice(0,8);
+ if(!matches.length){const note=document.createElement('div');note.className='global-search-empty';note.textContent='Kullanıcı bulunamadı.';results.append(note);}
+ matches.forEach(member=>{const item=document.createElement('button');item.type='button';item.className='global-search-item';const avatar=document.createElement('img');avatar.src=member.avatar_url||'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48"><rect width="48" height="48" rx="24" fill="#19372a"/><text x="24" y="32" text-anchor="middle" font-size="22" fill="white">M</text></svg>');avatar.alt='';const info=document.createElement('span');info.className='stack';info.style.gap='2px';const name=document.createElement('strong');name.textContent='@'+(member.username||'uye');const bike=document.createElement('small');bike.className='muted';bike.textContent=member.motorcycle||'Motosiklet bilgisi eklenmemiş';info.append(name,bike);item.append(avatar,info);item.addEventListener('click',()=>{results.classList.add('hidden');input.value='';go('profile');openPublicProfile(member.id);});results.append(item);});
+ results.classList.remove('hidden');
+}
+$('#memberSearch').addEventListener('input',renderGlobalSearch);
+document.addEventListener('click',e=>{if(!e.target.closest('.global-search-wrap'))$('#globalSearchResults')?.classList.add('hidden')});
+
+
+function notificationLabel(n){
+ const actor=n.actor?.username||'Bir MOTO MAP üyesi';
+ if(n.type==='follow')return `${actor} seni takip etmeye başladı.`;
+ if(n.type==='like')return `${actor} gönderini beğendi.`;
+ if(n.type==='comment')return `${actor} gönderine yorum yaptı.`;
+ return `${actor} yeni bir etkileşimde bulundu.`;
+}
+async function refreshNotificationBadge(){
+ if(!currentUser)return;
+ const {count,error}=await client.from('notifications').select('id',{count:'exact',head:true}).eq('recipient_id',currentUser.id).is('read_at',null);
+ if(error)throw error;
+ $('#notificationBadge').textContent=count?`(${count})`:'';
+}
+async function loadNotifications(){
+ const host=$('#notificationList');host.replaceChildren();
+ if(!currentUser){$('#notificationStatus').textContent='Bildirimleri görmek için giriş yapmalısın.';return;}
+ $('#notificationStatus').textContent='Bildirimler yükleniyor...';
+ try{
+  const {data,error}=await client.from('notifications').select('id,actor_id,type,post_id,created_at,read_at,actor:profiles!notifications_actor_id_fkey(username)').eq('recipient_id',currentUser.id).order('created_at',{ascending:false}).limit(100);
+  if(error)throw error;
+  host.replaceChildren();
+  if(!data?.length){$('#notificationStatus').textContent='Henüz bildirimin yok.';await refreshNotificationBadge();return;}
+  $('#notificationStatus').textContent=`${data.filter(n=>!n.read_at).length} okunmamış bildirim`;
+  data.forEach(n=>{
+   const item=document.createElement('div');item.className='tile';
+   if(!n.read_at)item.style.borderColor='var(--accent)';
+   const msg=document.createElement('p');msg.textContent=notificationLabel(n);msg.style.margin='0 0 6px';
+   const date=document.createElement('small');date.className='muted';date.textContent=new Date(n.created_at).toLocaleString('tr-TR');
+   item.append(msg,date);
+   if(!n.read_at){
+    const btn=document.createElement('button');btn.className='btn';btn.textContent='Okundu işaretle';btn.style.marginTop='9px';
+    btn.addEventListener('click',async()=>{btn.disabled=true;try{const {error}=await client.from('notifications').update({read_at:new Date().toISOString()}).eq('id',n.id).eq('recipient_id',currentUser.id);if(error)throw error;await loadNotifications();await refreshNotificationBadge()}catch(e){alert('Bildirim güncellenemedi: '+e.message)}finally{btn.disabled=false}});
+    item.append(btn);
+   }
+   host.append(item);
+  });
+  await refreshNotificationBadge();
+ }catch(e){$('#notificationStatus').textContent='Bildirimler yüklenemedi: '+e.message;host.replaceChildren();}
+}
+$('#markAllRead').addEventListener('click',async()=>{
+ if(!currentUser)return;
+ const btn=$('#markAllRead');btn.disabled=true;
+ try{const {error}=await client.from('notifications').update({read_at:new Date().toISOString()}).eq('recipient_id',currentUser.id).is('read_at',null);if(error)throw error;await loadNotifications();}
+ catch(e){alert('Bildirimler güncellenemedi: '+e.message)}
+ finally{btn.disabled=false;}
+});
+
+
+async function renderProfile(){
+ const logged=!!currentUser;$('#profileInfo').textContent=logged?`Hesap: ${currentUser.email}`:'Giriş yapılmadı.';$('#openProfileEditBtn').classList.toggle('hidden',!logged);$('#profileForm').classList.add('hidden');$('#openProfileEditBtn').textContent='✎  Profili düzenle';$('#profileAuth').classList.toggle('hidden',logged);
+ if(!logged){$('#profileNameDisplay').textContent='MOTO MAP üyesi';$('#profileBioDisplay').textContent='Profilini oluştur ve motosiklet topluluğuna katıl.';$('#profileBikeDisplay').textContent='Motosikletini ekle';$('#profileBikeAbout').textContent='Henüz motosiklet eklenmedi.';$('#profilePostStat').textContent='0';$('#myProfilePosts').replaceChildren();$('#myPostCount').textContent='0 gönderi';return;}
+ try{await getProfile();await loadFollowStats();await loadMembers();const profile=currentProfile||{};$('#profileUsername').value=profile.username||'';$('#profileBio').value=profile.bio||'';$('#profileBike').value=profile.motorcycle||'';$('#profileAvatarPreview').src=profile.avatar_url||'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100" height="100" fill="#19372a"/><text x="50" y="62" text-anchor="middle" font-size="42" fill="white">M</text></svg>');$('#profileAvatarEditPreview').src=$('#profileAvatarPreview').src;$('#profileNameDisplay').textContent=profile.username?'@'+profile.username:'Kullanıcı adı belirlenmedi';$('#profileBioDisplay').textContent=profile.bio||'Motosiklet, rota ve özgürlük.';$('#profileBikeDisplay').textContent=profile.motorcycle||'Motosikletini ekle';$('#profileBikeAbout').textContent=profile.motorcycle||'Henüz motosiklet eklenmedi.';
+ const host=$('#myProfilePosts');host.replaceChildren();const {data:posts,error}=await client.from('posts').select('id,content,created_at').eq('user_id',currentUser.id).order('created_at',{ascending:false});if(error)throw error;$('#myPostCount').textContent=`${posts.length} gönderi`;$('#profilePostStat').textContent=String(posts.length);if(!posts.length){const p=document.createElement('p');p.className='muted';p.textContent='Henüz gönderi paylaşmadın.';host.append(p);}else posts.forEach(post=>{const card=document.createElement('article');card.className='post';appendPostContent(card,post.content);const date=document.createElement('small');date.className='muted';date.textContent=new Date(post.created_at).toLocaleString('tr-TR');card.append(date);host.append(card)});
+ }catch(err){status('#profileStatus','Profil yüklenemedi: '+err.message)}
+}
+$('#openProfileEditBtn').addEventListener('click',()=>{const form=$('#profileForm');form.classList.toggle('hidden');$('#openProfileEditBtn').textContent=form.classList.contains('hidden')?'Profili düzenle':'Düzenlemeyi kapat';});
+$$('.profile-tabs a').forEach(link=>link.addEventListener('click',()=>{$$('.profile-tabs a').forEach(tab=>tab.classList.toggle('active',tab===link));}));
+$('#profileAvatar').addEventListener('change',()=>{const file=$('#profileAvatar').files?.[0];if(!file)return;if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024){status('#profileStatus','JPG, PNG veya WebP seç; dosya 5 MB altında olmalı.');$('#profileAvatar').value='';return;}const previewUrl=URL.createObjectURL(file);$('#profileAvatarPreview').src=previewUrl;$('#profileAvatarEditPreview').src=previewUrl});
+$('#profileForm').addEventListener('submit',async e=>{e.preventDefault();if(!currentUser)return;const button=$('#saveProfileBtn');button.disabled=true;status('#profileStatus','Profil kaydediliyor...');try{const username=$('#profileUsername').value.trim(),bio=$('#profileBio').value.trim(),motorcycle=$('#profileBike').value.trim();if(!/^[A-Za-z0-9_]{3,20}$/.test(username))throw new Error('Kullanıcı adı 3-20 karakter olmalı; yalnızca harf, rakam ve alt çizgi (_) kullanabilirsin.');let avatar_url=currentProfile?.avatar_url||null;const file=$('#profileAvatar').files?.[0];if(file){if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024)throw new Error('Profil fotoğrafı JPG, PNG veya WebP olmalı ve 5 MB sınırını aşmamalı.');const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';const path=`avatars/${currentUser.id}/${Date.now()}.${ext}`;const {error:uploadError}=await client.storage.from('place-photos').upload(path,file,{contentType:file.type,upsert:false});if(uploadError)throw uploadError;avatar_url=client.storage.from('place-photos').getPublicUrl(path).data.publicUrl;}const {error}=await client.from('profiles').update({username,bio,motorcycle,avatar_url}).eq('id',currentUser.id);if(error){if(error.code==='23505')throw new Error('Bu kullanıcı adı zaten alınmış. Başka bir kullanıcı adı dene.');throw error;}await getProfile();const updatedProfile=currentProfile||{};$('#profileNameDisplay').textContent=updatedProfile.username?'@'+updatedProfile.username:'Kullanıcı adı belirlenmedi';$('#profileBioDisplay').textContent=updatedProfile.bio||'Motosiklet, rota ve özgürlük.';$('#profileBikeDisplay').textContent=updatedProfile.motorcycle||'Motosikletini ekle';$('#profileBikeAbout').textContent=updatedProfile.motorcycle||'Henüz motosiklet eklenmedi.';if(updatedProfile.avatar_url)$('#profileAvatarPreview').src=updatedProfile.avatar_url;membersLoaded=false;await loadMembers();$('#profileAvatar').value='';status('#profileStatus','Profilin kaydedildi! Kullanıcı adın uygulamada güncellendi.');}catch(err){if(err.code==='23505')status('#profileStatus','Bu kullanıcı adı zaten alınmış. Başka bir kullanıcı adı dene.');else status('#profileStatus','Kaydedilemedi: '+err.message);}finally{button.disabled=false}});
+(async()=>{if(!window.supabase){alert('Supabase kütüphanesi yüklenemedi. İnternet bağlantını kontrol et.');return;}client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);try{const {data:{session}}=await client.auth.getSession();currentUser=session?.user||null;if(currentUser)await getProfile();updateAuthUI();if(currentUser)refreshNotificationBadge().catch(console.error);}catch(e){console.error(e);status('#authStatus','Bağlantı kontrolü başarısız: '+e.message)}})();
+</script></body></html>
